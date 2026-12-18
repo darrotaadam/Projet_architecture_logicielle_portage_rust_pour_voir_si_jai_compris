@@ -5,4 +5,5 @@ edition = "2024"
 
 [dependencies]
 jiff = "1.1.1"
+thiserror = "2.0.21"
 uuid = "1.29.3"

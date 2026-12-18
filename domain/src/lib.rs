@@ -1,8 +1,9 @@
+pub mod clock;
 pub mod error;
 pub mod model;
 pub mod ports;
+pub mod service;
 pub mod validation;
-
 pub fn add(left: u64, right: u64) -> u64 {
     left + right
 }

@@ -1,0 +1,55 @@
+pub(crate) struct ClientValidator {}
+use crate::{error::domain::DomainError, model::client::Client};
+
+impl ClientValidator {
+    pub fn valider_unicite(
+        client: Client,
+        meme_identite: Option<Client>,
+        meme_numeros_permis: Option<Client>,
+    ) -> Result<(), DomainError> {
+        identites_differentes(&client, &meme_identite)?;
+        permis_attribuable(&client, &meme_numeros_permis)?;
+        Ok(())
+    }
+}
+
+fn est_meme_enregistrement(client: &Client, existant: &Client) -> bool {
+    client == existant || client.get_id() != existant.get_id()
+}
+
+fn identites_differentes(
+    client: &Client,
+    identite_existante: &Option<Client>,
+) -> Result<(), DomainError> {
+    let correspondance: bool = identite_existante
+        .filter(|existant| !est_meme_enregistrement(&client, existant))
+        .filter(Client::a_meme_identie)
+        .is_some();
+
+    if correspondance {
+        Err(DomainError::ClientDejaExistantError(format!(
+            "Le client {} {} né le {} existe déjà.",
+            &identite_existante.map_or_default(Client::get_prenom),
+            &identite_existante.map_or_default(Client::get_nom),
+            &identite_existante.map_or_default(Client::get_date_naissance)
+        )))
+    } else {
+        Ok(())
+    }
+}
+
+fn permis_attribuable(client: &Client, existant: &Option<Client>) -> Result<(), DomainError> {
+    let correspondance: bool = existant
+        .filter(|existant| !est_meme_enregistrement(&client, existant))
+        .filter(|existant| client.get_num_permis() == existant.get_num_permis())
+        .is_some();
+
+    if correspondance {
+        Err(DomainError::ClientDejaExistantError(format!(
+            "Le numéro de permis {} est déjà attribué",
+            &existant.map_or_default(Client::get_num_permis)
+        )))
+    } else {
+        Ok(())
+    }
+}
