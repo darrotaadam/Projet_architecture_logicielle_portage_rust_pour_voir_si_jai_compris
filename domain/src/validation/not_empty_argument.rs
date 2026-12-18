@@ -1,10 +1,11 @@
 use crate::error::illegal_argument::IllegalArgumentError;
 
-pub fn not_empty(value: String) -> std::result::Result<String, IllegalArgumentError> {
+pub fn not_empty(
+    value: String,
+    err_msg: &str,
+) -> std::result::Result<String, IllegalArgumentError> {
     match value.len() <= 0 {
-        true => Err(IllegalArgumentError(
-            "L'argument ne peut pas être vide".to_string(),
-        )),
+        true => Err(IllegalArgumentError(err_msg.to_string())),
         false => Ok(value.trim().to_owned()),
     }
 }

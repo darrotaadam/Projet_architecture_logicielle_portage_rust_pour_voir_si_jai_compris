@@ -36,9 +36,25 @@ impl Client {
 
 // setters
 impl Client {
-    fn set_prenom(&mut self, nouveau_prenom: String) -> Result<&Self, IllegalArgumentError> {
-        self.prenom = not_empty(nouveau_prenom)?;
+    pub fn set_prenom(&mut self, nouveau_prenom: String) -> Result<&Self, IllegalArgumentError> {
+        self.prenom = not_empty(nouveau_prenom, "Le prénom est obligatoire")?;
         Ok(self)
+    }
+    pub fn set_nom(&mut self, nouveau_nom: String) -> Result<&Self, IllegalArgumentError> {
+        self.nom = not_empty(nouveau_nom, "Le nom est obligatoire")?;
+        Ok(self)
+    }
+    pub fn set_date_naissance(&mut self, nouvelle_date: DateTime) -> &Self {
+        self.date_naissance = nouvelle_date;
+        self
+    }
+    pub fn set_num_permis(&mut self, num_permis: NumPermis) -> &Self {
+        self.num_permis = num_permis;
+        self
+    }
+    pub fn set_adresse(&mut self, adresse: String) -> &Self {
+        self.adresse = adresse;
+        self
     }
 }
 
