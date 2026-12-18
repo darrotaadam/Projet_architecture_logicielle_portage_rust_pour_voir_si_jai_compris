@@ -1,8 +1,12 @@
-pub(crate) struct ClientValidator {}
-use crate::{error::domain::DomainError, model::client::Client};
+use crate::{clock::Clock, error::domain::DomainError, model::client::Client};
+
+pub(crate) struct ClientValidator {
+    clock: dyn Clock,
+}
 
 impl ClientValidator {
     pub fn valider_unicite(
+        &self,
         client: Client,
         meme_identite: Option<Client>,
         meme_numeros_permis: Option<Client>,
@@ -10,6 +14,18 @@ impl ClientValidator {
         identites_differentes(&client, &meme_identite)?;
         permis_attribuable(&client, &meme_numeros_permis)?;
         Ok(())
+    }
+
+    pub fn valider_date_naissance_passee(&self, client: &Client) -> Result<(), DomainError> {
+        if client.get_date_naissance() > &self.clock.now_local() {
+            Err(DomainError::DateDeNaissanceFutureError(format!(
+                "La date de naissance {} est dans le futur par rapport à maintenant ({})",
+                client.get_date_naissance().to_string(),
+                self.clock.now_local().to_string()
+            )))
+        } else {
+            Ok(())
+        }
     }
 }
 

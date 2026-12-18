@@ -1,3 +1,3 @@
 use uuid::Uuid;
 #[derive(Debug, PartialEq)]
-pub struct ClientId(Uuid);
+pub struct ClientId(pub Uuid);

@@ -13,6 +13,26 @@ pub struct Client {
 }
 
 impl Client {
+    pub fn new(
+        id: ClientId,
+        prenom: String,
+        nom: String,
+        date_naissance: DateTime,
+        num_permis: NumPermis,
+        adresse: String,
+    ) -> Client {
+        Self {
+            id,
+            prenom,
+            nom,
+            date_naissance,
+            num_permis,
+            adresse,
+        }
+    }
+}
+
+impl Client {
     pub fn a_meme_identie(&self, autre: &Client) -> bool {
         self.get_nom().eq_ignore_ascii_case(autre.get_nom())
             && self.get_prenom().eq_ignore_ascii_case(autre.get_prenom())
