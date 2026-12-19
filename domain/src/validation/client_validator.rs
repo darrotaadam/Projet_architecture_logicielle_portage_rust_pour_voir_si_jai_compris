@@ -1,18 +1,21 @@
+use jiff::civil::DateTime;
+use std::sync::Arc;
+
 use crate::{clock::Clock, error::domain::DomainError, model::client::Client};
 
 pub(crate) struct ClientValidator {
-    clock: dyn Clock,
+    clock: Arc<dyn Clock>,
 }
 
 impl ClientValidator {
     pub fn valider_unicite(
         &self,
-        client: Client,
-        meme_identite: Option<Client>,
-        meme_numeros_permis: Option<Client>,
+        client: &Client,
+        meme_identite: Option<&Client>,
+        meme_numeros_permis: Option<&Client>,
     ) -> Result<(), DomainError> {
-        identites_differentes(&client, &meme_identite)?;
-        permis_attribuable(&client, &meme_numeros_permis)?;
+        identites_differentes(&client, meme_identite)?;
+        permis_attribuable(&client, meme_numeros_permis)?;
         Ok(())
     }
 
@@ -35,26 +38,27 @@ fn est_meme_enregistrement(client: &Client, existant: &Client) -> bool {
 
 fn identites_differentes(
     client: &Client,
-    identite_existante: &Option<Client>,
+    identite_existante: Option<&Client>,
 ) -> Result<(), DomainError> {
     let correspondance: bool = identite_existante
         .filter(|existant| !est_meme_enregistrement(&client, existant))
-        .filter(Client::a_meme_identie)
+        .filter(|existant| !existant.a_meme_identie(&client))
         .is_some();
 
     if correspondance {
         Err(DomainError::ClientDejaExistantError(format!(
             "Le client {} {} né le {} existe déjà.",
-            &identite_existante.map_or_default(Client::get_prenom),
-            &identite_existante.map_or_default(Client::get_nom),
-            &identite_existante.map_or_default(Client::get_date_naissance)
+            &identite_existante.map_or("", |existant| existant.get_prenom()),
+            &identite_existante.map_or("", |existant| existant.get_nom()),
+            &identite_existante.map_or(&DateTime::default(), |existant| existant
+                .get_date_naissance())
         )))
     } else {
         Ok(())
     }
 }
 
-fn permis_attribuable(client: &Client, existant: &Option<Client>) -> Result<(), DomainError> {
+fn permis_attribuable(client: &Client, existant: Option<&Client>) -> Result<(), DomainError> {
     let correspondance: bool = existant
         .filter(|existant| !est_meme_enregistrement(&client, existant))
         .filter(|existant| client.get_num_permis() == existant.get_num_permis())
@@ -63,7 +67,7 @@ fn permis_attribuable(client: &Client, existant: &Option<Client>) -> Result<(), 
     if correspondance {
         Err(DomainError::ClientDejaExistantError(format!(
             "Le numéro de permis {} est déjà attribué",
-            &existant.map_or_default(Client::get_num_permis)
+            existant.map_or("", |exi| &exi.get_num_permis().0)
         )))
     } else {
         Ok(())

@@ -1,3 +1,5 @@
+use std::error::Error;
+
 #[derive(Debug, thiserror::Error)]
 pub enum DomainError {
     #[error("Argument invalide : [{0}]")]
@@ -11,4 +13,13 @@ pub enum DomainError {
 
     #[error("La date est dans le futur : [{0}]")]
     DateDeNaissanceFutureError(String),
+
+    #[error("Le client possède des contrats actifs : [{0}]")]
+    ClientAvecContratsActifs(String),
+
+    #[error("Ressource introuvable : [{0}]")]
+    RessourceIntrouvableError(String),
+
+    #[error("Erreur de persistance : {0}")]
+    PersistenceError(Box<dyn Error + Send + Sync>),
 }

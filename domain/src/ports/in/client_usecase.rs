@@ -1,9 +1,12 @@
-use crate::model::{client::Client, new_type::client_id::ClientId};
+use crate::{
+    error::domain::DomainError,
+    model::{client::Client, new_type::client_id::ClientId},
+};
 
 pub trait ClientUseCase {
-    fn create(client: Client) -> Client;
-    fn read(client_id: ClientId) -> Client;
-    fn read_all() -> Vec<Client>;
-    fn update(client: Client) -> Client;
-    fn delete(client_id: ClientId);
+    fn create(&self, client: Client) -> Result<Client, DomainError>;
+    fn read(&self, client_id: ClientId) -> Result<Client, DomainError>;
+    fn read_all(&self) -> Result<Vec<Client>, DomainError>;
+    fn update(&self, client: Client) -> Result<Client, DomainError>;
+    fn delete(&self, client_id: ClientId) -> Result<(), DomainError>;
 }
