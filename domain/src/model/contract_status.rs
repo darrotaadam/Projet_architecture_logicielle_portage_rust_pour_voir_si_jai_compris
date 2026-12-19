@@ -6,3 +6,9 @@ pub enum ContractStatus {
     EnRetard,
     Annule,
 }
+
+impl Default for ContractStatus {
+    fn default() -> Self {
+        Self::EnAttente
+    }
+}

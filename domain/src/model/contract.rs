@@ -21,7 +21,7 @@ impl Contract {
         vehicule_id: Immatriculation,
         date_debut: DateTime,
         date_fin: DateTime,
-        status: ContractStatus,
+        status: Option<ContractStatus>,
     ) -> Self {
         Self {
             id,
@@ -29,7 +29,7 @@ impl Contract {
             vehicule_id,
             date_debut,
             date_fin,
-            status,
+            status: status.unwrap_or_default(),
         }
     }
 }
