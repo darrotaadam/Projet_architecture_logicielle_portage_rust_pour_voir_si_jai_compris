@@ -22,4 +22,16 @@ pub enum DomainError {
 
     #[error("Erreur de persistance : {0}")]
     PersistenceError(Box<dyn Error + Send + Sync>),
+
+    #[error("Véhicule en panne : [{0}]")]
+    VehiculeEnPanneError(String),
+
+    #[error("Véhicule déjà loué : [{0}]")]
+    VehiculeDejaLoueError(String),
+
+    #[error("Le véhicule n'est pas actuellement en location : [{0}]")]
+    VehiculePasEnLocationError(String),
+
+    #[error("Le véhicule est actuellement en location : [{0}]")]
+    VehiculeEnLocationError(String),
 }
