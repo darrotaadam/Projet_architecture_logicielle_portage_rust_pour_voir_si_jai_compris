@@ -36,8 +36,9 @@ impl ClientService {
     }
 }
 
+#[async_trait::async_trait]
 impl ClientUseCase for ClientService {
-    fn create(&self, client: Client) -> Result<Client, DomainError> {
+    async fn create(&self, client: Client) -> Result<Client, DomainError> {
         self.validator.valider_date_naissance_passee(&client)?;
         let nouveau_client: Client = Client::new(
             ClientId(Uuid::now_v7()),
@@ -55,18 +56,21 @@ impl ClientUseCase for ClientService {
                     nouveau_client.get_nom(),
                     nouveau_client.get_prenom(),
                     nouveau_client.get_date_naissance(),
-                )?
+                )
+                .await?
                 .as_ref(),
             self.persistence_provider
-                .find_by_num_permis(nouveau_client.get_num_permis())?
+                .find_by_num_permis(nouveau_client.get_num_permis())
+                .await?
                 .as_ref(),
         )?;
-        Ok(self.persistence_provider.save(nouveau_client)?)
+        Ok(self.persistence_provider.save(nouveau_client).await?)
     }
 
-    fn read(&self, client_id: ClientId) -> Result<Client, DomainError> {
+    async fn read(&self, client_id: ClientId) -> Result<Client, DomainError> {
         self.persistence_provider
-            .find_by_id(&client_id)?
+            .find_by_id(&client_id)
+            .await?
             .ok_or_else(|| {
                 DomainError::RessourceIntrouvableError(format!(
                     "Client introuvable : {}",
@@ -75,12 +79,12 @@ impl ClientUseCase for ClientService {
             })
     }
 
-    fn read_all(&self) -> Result<Vec<Client>, DomainError> {
-        Ok(self.persistence_provider.find_all()?)
+    async fn read_all(&self) -> Result<Vec<Client>, DomainError> {
+        Ok(self.persistence_provider.find_all().await?)
     }
 
-    fn update(&self, client: Client) -> Result<Client, DomainError> {
-        self.read(client.get_id().clone())?;
+    async fn update(&self, client: Client) -> Result<Client, DomainError> {
+        self.read(client.get_id().clone()).await?;
         self.validator.valider_date_naissance_passee(&client)?;
         self.validator.valider_unicite(
             &client,
@@ -89,20 +93,23 @@ impl ClientUseCase for ClientService {
                     client.get_nom(),
                     client.get_prenom(),
                     client.get_date_naissance(),
-                )?
+                )
+                .await?
                 .as_ref(),
             self.persistence_provider
-                .find_by_num_permis(client.get_num_permis())?
+                .find_by_num_permis(client.get_num_permis())
+                .await?
                 .as_ref(),
         )?;
-        Ok(self.persistence_provider.save(client)?)
+        Ok(self.persistence_provider.save(client).await?)
     }
 
-    fn delete(&self, client_id: ClientId) -> Result<(), DomainError> {
-        let client = self.read(client_id.clone())?;
+    async fn delete(&self, client_id: ClientId) -> Result<(), DomainError> {
+        let client = self.read(client_id.clone()).await?;
         let contrats_client: Vec<Contract> = self
             .contract_persistence_provider
-            .find_by_client_id(&client_id)?;
+            .find_by_client_id(&client_id)
+            .await?;
 
         let contrat_actifs: Vec<&Contract> = contrats_client
             .iter()
@@ -116,7 +123,7 @@ impl ClientUseCase for ClientService {
                 contrat_actifs.len()
             )));
         }
-        self.persistence_provider.delete_by_id(client_id)?;
+        self.persistence_provider.delete_by_id(client_id).await?;
         Ok(())
     }
 }

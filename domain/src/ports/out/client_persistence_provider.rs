@@ -8,7 +8,7 @@ use crate::{
     },
 };
 #[async_trait::async_trait]
-pub trait ClientPersistenceProvider {
+pub trait ClientPersistenceProvider: Send + Sync {
     async fn save(&self, client: Client) -> Result<Client, DomainError>;
     async fn find_by_id(&self, id: &ClientId) -> Result<Option<Client>, DomainError>;
     async fn find_all(&self) -> Result<Vec<Client>, DomainError>;

@@ -3,7 +3,7 @@ use crate::model::new_type::immatriculation::Immatriculation;
 use crate::model::vehicule::Vehicule;
 
 #[async_trait::async_trait]
-pub trait VehiculeUseCase {
+pub trait VehiculeUseCase: Send + Sync {
     async fn create(&self, vehicule: Vehicule) -> Result<Vehicule, DomainError>;
     async fn read(&self, immatriculation: Immatriculation) -> Result<Vehicule, DomainError>;
     async fn read_all(&self) -> Result<Vec<Vehicule>, DomainError>;
