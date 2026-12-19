@@ -9,14 +9,9 @@ use crate::ports::out::{
     client_persistence_provider::ClientPersistenceProvider,
     contract_persistence_provider::ContractPersistenceProvider,
 };
+use crate::service::STATUTS_CONTRAT_ACTIFS;
 use crate::validation::client_validator::ClientValidator;
 use std::sync::Arc;
-
-const STATUTS_CONTRAT_ACTIFS: &[ContractStatus] = &[
-    ContractStatus::EnCours,
-    ContractStatus::EnRetard,
-    ContractStatus::EnAttente,
-];
 
 pub(crate) struct ClientService {
     persistence_provider: Arc<dyn ClientPersistenceProvider>,
