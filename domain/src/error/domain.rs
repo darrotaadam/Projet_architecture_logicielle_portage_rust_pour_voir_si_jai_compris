@@ -34,4 +34,7 @@ pub enum DomainError {
 
     #[error("Le véhicule est actuellement en location : [{0}]")]
     VehiculeEnLocationError(String),
+
+    #[error("Le véhicule existe déjà : [{0}]")]
+    VehiculeDejaExistantError(String),
 }

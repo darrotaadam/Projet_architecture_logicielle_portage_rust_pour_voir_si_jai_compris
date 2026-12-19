@@ -1,6 +1,7 @@
 use std::fmt::{Display, Formatter, Result};
 
-pub struct Immatriculation(String);
+#[derive(Debug, Default, PartialEq, Clone)]
+pub struct Immatriculation(pub String);
 //TODO : definir constructeur et validateur pour immatriculation
 
 impl Display for Immatriculation {

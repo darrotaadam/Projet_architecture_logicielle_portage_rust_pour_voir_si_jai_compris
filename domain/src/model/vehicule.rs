@@ -7,7 +7,7 @@ use crate::{
         vehicle_status::VehicleStatus::{self, Disponible},
     },
 };
-
+#[derive(Debug, Clone, PartialEq)]
 pub struct Vehicule {
     immatriculation: Immatriculation,
     marque: String,
@@ -149,5 +149,4 @@ impl Vehicule {
             .set_couleur(couleur)
             .set_date_acquisition(date_acquisition);
     }
-    
 }
