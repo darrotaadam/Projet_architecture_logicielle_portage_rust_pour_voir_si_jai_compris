@@ -11,11 +11,11 @@ pub trait VehiculePersistenceProvider: Send + Sync {
     async fn save(&self, vehicule: Vehicule) -> Result<Vehicule, DomainError>;
     async fn verrouiller_pour_reservation(
         &self,
-        immatriculation: Immatriculation,
+        immatriculation: &Immatriculation,
     ) -> Result<(), DomainError>;
     async fn find_by_immatriculation(
         &self,
-        immatriculation: Immatriculation,
+        immatriculation: &Immatriculation,
     ) -> Result<Option<Vehicule>, DomainError>;
     async fn find_all(&self) -> Result<Vec<Vehicule>, DomainError>;
     async fn delete_by_immatriculation(&self) -> Result<(), DomainError>;

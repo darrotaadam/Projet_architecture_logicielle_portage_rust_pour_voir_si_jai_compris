@@ -3,6 +3,7 @@ use crate::validation::not_empty_argument::not_empty;
 use crate::{error::illegal_argument::IllegalArgumentError, model::new_type::client_id::ClientId};
 use jiff::civil::DateTime;
 
+#[derive(Debug, Clone)]
 pub struct Client {
     id: ClientId,
     prenom: String,
@@ -89,5 +90,11 @@ impl Client {
 impl PartialEq<Client> for Client {
     fn eq(&self, other: &Client) -> bool {
         self == other || self.id == other.id
+    }
+}
+
+impl std::fmt::Display for Client {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "({:#?})", self)
     }
 }

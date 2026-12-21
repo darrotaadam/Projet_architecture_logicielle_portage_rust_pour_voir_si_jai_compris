@@ -97,24 +97,21 @@ impl Vehicule {
 
     pub fn demarer_location(&mut self) -> Result<(), DomainError> {
         match self.get_status() {
-            VehicleStatus::EnPanne => Err(DomainError::VehiculeEnPanneError(format!(
-                "Impossible de louer le véhicule {} car il est en panne.",
-                self.get_immatriculation()
-            ))),
-            VehicleStatus::EnLocation => Err(DomainError::VehiculeDejaLoueError(format!(
-                "Impossible de louer le véhicule {} car il est déjà en en location",
-                self.get_immatriculation()
-            ))),
+            VehicleStatus::EnPanne => Err(DomainError::VehiculeEnPanneError(
+                self.get_immatriculation().clone(),
+            )),
+            VehicleStatus::EnLocation => Err(DomainError::VehiculeDejaLoueError(
+                self.get_immatriculation().clone(),
+            )),
             Disponible => Ok(self.set_status(VehicleStatus::EnLocation)),
         }
     }
 
     pub fn terminer_location(&mut self) -> Result<(), DomainError> {
         if self.get_status() == &VehicleStatus::EnLocation {
-            Err(DomainError::VehiculePasEnLocationError(format!(
-                "Impossible de terminer la location du véhicule {}",
-                self.get_immatriculation()
-            )))
+            Err(DomainError::VehiculePasEnLocationError(
+                self.get_immatriculation().clone(),
+            ))
         } else {
             Ok(self.set_status(VehicleStatus::Disponible))
         }
@@ -126,10 +123,9 @@ impl Vehicule {
 
     pub fn remettre_disponible(&mut self) -> Result<(), DomainError> {
         if self.get_status() == &VehicleStatus::EnLocation {
-            Err(DomainError::VehiculeEnLocationError(format!(
-                "Impossible de remettre disponible le véhicule {}",
-                self.get_immatriculation()
-            )))
+            Err(DomainError::VehiculeEnLocationError(
+                self.get_immatriculation().clone(),
+            ))
         } else {
             Ok(self.set_status(VehicleStatus::Disponible))
         }

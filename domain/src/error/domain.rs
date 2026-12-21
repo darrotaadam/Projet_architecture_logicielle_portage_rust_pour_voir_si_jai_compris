@@ -1,40 +1,47 @@
 use std::error::Error;
 
+use jiff::civil::DateTime;
+
+use crate::model::{
+    client::Client,
+    new_type::{client_id::ClientId, immatriculation::Immatriculation, num_permis::NumPermis},
+};
+
 #[derive(Debug, thiserror::Error)]
 pub enum DomainError {
     #[error("Argument invalide : [{0}]")]
     IllegalArgumentError(String),
 
     #[error("Un client avec cette identité existe déjà : [{0}]")]
-    ClientDejaExistantError(String),
+    ClientDejaExistantError(ClientId),
 
     #[error("Le numéro de permis exite déjà en base de données : [{0}]")]
-    PermisDejaUtiliseError(String),
+    PermisDejaUtiliseError(NumPermis),
 
     #[error("La date est dans le futur : [{0}]")]
-    DateDeNaissanceFutureError(String),
+    DateDeNaissanceFutureError(DateTime),
 
     #[error("Le client possède des contrats actifs : [{0}]")]
-    ClientAvecContratsActifs(String),
+    ClientAvecContratsActifs(ClientId),
 
-    #[error("Ressource introuvable : [{0}]")]
-    RessourceIntrouvableError(String),
+    #[error("Ressource introuvable")]
+    RessourceIntrouvableError,
 
     #[error("Erreur de persistance : {0}")]
     PersistenceError(Box<dyn Error + Send + Sync>),
 
     #[error("Véhicule en panne : [{0}]")]
-    VehiculeEnPanneError(String),
+    VehiculeEnPanneError(Immatriculation),
 
     #[error("Véhicule déjà loué : [{0}]")]
-    VehiculeDejaLoueError(String),
+    VehiculeDejaLoueError(Immatriculation),
 
     #[error("Le véhicule n'est pas actuellement en location : [{0}]")]
-    VehiculePasEnLocationError(String),
+    VehiculePasEnLocationError(Immatriculation),
 
     #[error("Le véhicule est actuellement en location : [{0}]")]
-    VehiculeEnLocationError(String),
+    VehiculeEnLocationError(Immatriculation),
 
     #[error("Le véhicule existe déjà : [{0}]")]
-    VehiculeDejaExistantError(String),
+    VehiculeDejaExistantError(Immatriculation),
 }

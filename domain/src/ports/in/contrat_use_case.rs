@@ -9,7 +9,7 @@ use crate::{
 #[async_trait::async_trait]
 pub trait ContratUseCase: Send + Sync {
     async fn create(&self, contrat: Contract) -> Result<Contract, DomainError>;
-    async fn read(&self, id: ContractId) -> Result<Contract, DomainError>;
+    async fn read(&self, id: &ContractId) -> Result<Contract, DomainError>;
     async fn read_all(&self) -> Result<Vec<Contract>, DomainError>;
     async fn update(&self, contrat: Contract) -> Result<Contract, DomainError>;
     async fn delete(&self, id: ContractId) -> Result<(), DomainError>;

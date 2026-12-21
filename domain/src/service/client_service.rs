@@ -2,7 +2,7 @@ use uuid::Uuid;
 
 use crate::clock::Clock;
 use crate::error::domain::DomainError;
-use crate::model::contract_status::ContractStatus;
+use crate::model::new_type::contract_status::ContractStatus;
 use crate::model::{client::Client, contract::Contract, new_type::client_id::ClientId};
 use crate::ports::r#in::client_usecase::ClientUseCase;
 use crate::ports::out::{
@@ -67,16 +67,11 @@ impl ClientUseCase for ClientService {
         Ok(self.persistence_provider.save(nouveau_client).await?)
     }
 
-    async fn read(&self, client_id: ClientId) -> Result<Client, DomainError> {
+    async fn read(&self, client_id: &ClientId) -> Result<Client, DomainError> {
         self.persistence_provider
             .find_by_id(&client_id)
             .await?
-            .ok_or_else(|| {
-                DomainError::RessourceIntrouvableError(format!(
-                    "Client introuvable : {}",
-                    client_id
-                ))
-            })
+            .ok_or_else(|| DomainError::RessourceIntrouvableError)
     }
 
     async fn read_all(&self) -> Result<Vec<Client>, DomainError> {
@@ -84,7 +79,7 @@ impl ClientUseCase for ClientService {
     }
 
     async fn update(&self, client: Client) -> Result<Client, DomainError> {
-        self.read(client.get_id().clone()).await?;
+        self.read(&client.get_id()).await?;
         self.validator.valider_date_naissance_passee(&client)?;
         self.validator.valider_unicite(
             &client,
@@ -105,7 +100,7 @@ impl ClientUseCase for ClientService {
     }
 
     async fn delete(&self, client_id: ClientId) -> Result<(), DomainError> {
-        let client = self.read(client_id.clone()).await?;
+        let client = self.read(&client_id).await?;
         let contrats_client: Vec<Contract> = self
             .contract_persistence_provider
             .find_by_client_id(&client_id)
@@ -117,11 +112,9 @@ impl ClientUseCase for ClientService {
             .collect();
 
         if contrat_actifs.len() > 0 {
-            return Err(DomainError::ClientAvecContratsActifs(format!(
-                "Le client id:{:#?} possède {} contrats actifs",
-                client.get_id(),
-                contrat_actifs.len()
-            )));
+            return Err(DomainError::ClientAvecContratsActifs(
+                client.get_id().clone(),
+            ));
         }
         self.persistence_provider.delete_by_id(client_id).await?;
         Ok(())

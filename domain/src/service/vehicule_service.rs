@@ -1,3 +1,9 @@
+use crate::error::domain::DomainError;
+use crate::model::{
+    new_type::immatriculation::Immatriculation, new_type::vehicle_status::VehicleStatus,
+    vehicule::Vehicule,
+};
+use crate::ports::r#in::vehicule_use_case::VehiculeUseCase;
 use crate::ports::out::{
     contract_persistence_provider::ContractPersistenceProvider,
     vehicule_event_publisher::VehiculeEventPublisher,
@@ -8,9 +14,57 @@ use crate::{clock::Clock, service::STATUTS_CONTRAT_ACTIFS};
 use std::sync::Arc;
 
 pub(crate) struct VehiculeService {
-    vehicule_persistence_provider: Arc<dyn VehiculePersistenceProvider>,
+    persistence_provider: Arc<dyn VehiculePersistenceProvider>,
     contract_persistence_provider: Arc<dyn ContractPersistenceProvider>,
-    vehicule_event_publisher: Arc<dyn VehiculeEventPublisher>,
+    event_publisher: Arc<dyn VehiculeEventPublisher>,
     validator: VehiculeValidator,
     clock: Arc<dyn Clock>,
+}
+
+impl VehiculeService {
+    pub fn new(
+        persistence_provider: Arc<dyn VehiculePersistenceProvider>,
+        contract_persistence_provider: Arc<dyn ContractPersistenceProvider>,
+        event_publisher: Arc<dyn VehiculeEventPublisher>,
+        validator: VehiculeValidator,
+        clock: Arc<dyn Clock>,
+    ) -> Self {
+        Self {
+            persistence_provider,
+            contract_persistence_provider,
+            event_publisher,
+            validator,
+            clock,
+        }
+    }
+}
+
+#[async_trait::async_trait]
+impl VehiculeUseCase for VehiculeService {
+    async fn create(&self, vehicule: Vehicule) -> Result<Vehicule, DomainError> {
+        if vehicule.get_status() == &VehicleStatus::EnLocation {
+            return Err(DomainError::VehiculeEnLocationError(
+                vehicule.get_immatriculation().clone(),
+            ));
+        }
+        self.validator
+            .valider_date_acquisition(vehicule.get_date_acquisition())?;
+        self.validator.valider_unicite_immatriculation(
+            &vehicule,
+            self.persistence_provider
+                .find_by_immatriculation(vehicule.get_immatriculation())
+                .await?
+                .as_ref(),
+        )?;
+        Ok(self.persistence_provider.create(vehicule).await?)
+    }
+
+    async fn read(&self, immatriculation: &Immatriculation) -> Result<Vehicule, DomainError> {
+        let found: Option<Vehicule> = self
+            .persistence_provider
+            .find_by_immatriculation(&immatriculation)
+            .await?;
+
+        found.ok_or_else(|| DomainError::RessourceIntrouvableError)
+    }
 }

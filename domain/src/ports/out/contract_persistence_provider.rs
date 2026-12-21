@@ -4,7 +4,7 @@ use crate::{
     error::domain::DomainError,
     model::{
         contract::Contract,
-        contract_status::ContractStatus,
+        new_type::contract_status::ContractStatus,
         new_type::{
             client_id::ClientId, contract_id::ContractId, immatriculation::Immatriculation,
         },
