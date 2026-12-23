@@ -44,4 +44,7 @@ pub enum DomainError {
 
     #[error("Le véhicule existe déjà : [{0}]")]
     VehiculeDejaExistantError(Immatriculation),
+
+    #[error("Des contrats sont associés au véhicule : [{0}]")]
+    VehiculeAvecContratsActifsError(Immatriculation),
 }

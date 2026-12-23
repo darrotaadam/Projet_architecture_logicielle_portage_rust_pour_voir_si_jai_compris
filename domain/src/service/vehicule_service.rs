@@ -1,4 +1,6 @@
 use crate::error::domain::DomainError;
+use crate::event::vehicule_en_panne_event::VehiculeEnPanneEvent;
+use crate::model::new_type::contract_status::ContractStatus;
 use crate::model::{
     new_type::immatriculation::Immatriculation, new_type::vehicle_status::VehicleStatus,
     vehicule::Vehicule,
@@ -11,6 +13,7 @@ use crate::ports::out::{
 };
 use crate::validation::vehicule_validator::VehiculeValidator;
 use crate::{clock::Clock, service::STATUTS_CONTRAT_ACTIFS};
+use std::process::exit;
 use std::sync::Arc;
 
 pub(crate) struct VehiculeService {
@@ -66,5 +69,90 @@ impl VehiculeUseCase for VehiculeService {
             .await?;
 
         found.ok_or_else(|| DomainError::RessourceIntrouvableError)
+    }
+
+    async fn read_all(&self) -> Result<Vec<Vehicule>, DomainError> {
+        self.persistence_provider.find_all().await
+    }
+
+    async fn update(&self, vehicule: Vehicule) -> Result<Vehicule, DomainError> {
+        let mut existant = self.read(vehicule.get_immatriculation()).await?;
+        self.validator
+            .valider_date_acquisition(vehicule.get_date_acquisition())?;
+        existant.modifier_caracteristiques(
+            vehicule.get_marque().clone(),
+            vehicule.get_modele().clone(),
+            vehicule.get_motorisation().clone(),
+            vehicule.get_couleur().clone(),
+            *vehicule.get_date_acquisition(),
+        );
+        Ok(self.persistence_provider.save(existant).await?)
+    }
+
+    async fn delete(&self, immatriculation: Immatriculation) -> Result<(), DomainError> {
+        let vehicule = self.read(&immatriculation).await?;
+        if vehicule.get_status() == &VehicleStatus::EnLocation {
+            return Err(DomainError::VehiculeEnLocationError(immatriculation));
+        }
+        match self
+            .contract_persistence_provider
+            .find_by_vehicle_id(&immatriculation)
+            .await?
+            .iter()
+            .filter(|contract| STATUTS_CONTRAT_ACTIFS.contains(contract.get_status()))
+            .next()
+        {
+            Some(contrat_actif) => Err(DomainError::VehiculeAvecContratsActifsError(
+                contrat_actif.get_vehicule_id().clone(),
+            )),
+            None => Ok(self
+                .persistence_provider
+                .delete_by_immatriculation(immatriculation)
+                .await?),
+        }
+    }
+
+    async fn declare_damaged(
+        &self,
+        immatriculation: Immatriculation,
+    ) -> Result<Vehicule, DomainError> {
+        let mut vehicule = self.read(&immatriculation).await?;
+        let status_precedent = vehicule.get_status().clone();
+
+        if status_precedent == VehicleStatus::EnPanne {
+            return Ok(vehicule);
+        }
+
+        vehicule.declarer_en_panne();
+        let vehicule_en_panne = self.persistence_provider.save(vehicule).await?;
+        self.event_publisher
+            .publish(VehiculeEnPanneEvent::new(
+                immatriculation,
+                status_precedent.clone(),
+                self.clock.now_local(),
+            ))
+            .await?;
+        Ok(vehicule_en_panne)
+    }
+
+    async fn declare_repaired(
+        &self,
+        immatriculation: Immatriculation,
+    ) -> Result<Vehicule, DomainError> {
+        let mut vehicule = self.read(&immatriculation).await?;
+        let contrat_en_cours: bool = self
+            .contract_persistence_provider
+            .find_by_vehicle_id(&immatriculation)
+            .await?
+            .iter()
+            .any(|contract| {
+                [ContractStatus::EnCours, ContractStatus::EnRetard].contains(contract.get_status())
+            });
+        vehicule.remettre_disponible();
+        if contrat_en_cours {
+            vehicule.demarer_location();
+        }
+
+        Ok(self.persistence_provider.save(vehicule).await?)
     }
 }

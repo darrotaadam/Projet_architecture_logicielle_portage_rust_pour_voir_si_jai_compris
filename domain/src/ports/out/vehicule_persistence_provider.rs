@@ -18,5 +18,8 @@ pub trait VehiculePersistenceProvider: Send + Sync {
         immatriculation: &Immatriculation,
     ) -> Result<Option<Vehicule>, DomainError>;
     async fn find_all(&self) -> Result<Vec<Vehicule>, DomainError>;
-    async fn delete_by_immatriculation(&self) -> Result<(), DomainError>;
+    async fn delete_by_immatriculation(
+        &self,
+        immatriculation: Immatriculation,
+    ) -> Result<(), DomainError>;
 }
