@@ -27,8 +27,7 @@ pub struct ContratService {
     contrat_validator: Arc<ContratValidator>,
     clock: Arc<dyn Clock>,
 }
-/*
- *
+
 #[async_trait]
 impl ContratUseCase for ContratService {
     async fn create(&self, contrat: Contract) -> Result<Contract, DomainError> {
@@ -44,9 +43,15 @@ impl ContratUseCase for ContratService {
             *contrat.get_date_fin(),
             Some(StatutContrat::EnAttente),
         );
+
+        self.valider_reservation(&nouveau_contrat, &client, &vehicule, &aujourdhui)
+            .await?;
+        Ok(self
+            .contrat_persistence_provider
+            .save(nouveau_contrat)
+            .await?)
     }
 }
- */
 
 impl ContratService {
     async fn valider_reservation(
