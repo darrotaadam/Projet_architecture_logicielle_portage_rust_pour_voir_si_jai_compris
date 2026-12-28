@@ -1,3 +1,4 @@
+use crate::error::domain::DomainError;
 use crate::model::contract::Contract;
 use crate::validation::absence_chevauchement_etape::AbsenceChevauchementEtape;
 use crate::validation::{
@@ -8,19 +9,23 @@ use crate::validation::{
 };
 use std::sync::Arc;
 pub struct ContratValidator {
-    chaine_reservation: ChaineValidation<DemandeReservation>,
+    vehicule_validator: Arc<VehiculeValidator>,
 }
 
 impl ContratValidator {
     pub fn new(vehicule_validator: Arc<VehiculeValidator>) -> Self {
-        let mut chaine_validation = ChaineValidation::new()
+        Self { vehicule_validator }
+    }
+
+    pub fn valider_reservation(&self, demande: DemandeReservation<'_>) -> Result<(), DomainError> {
+        Ok(ChaineValidation::new()
             .puis(DateDebutNonPasseeEtape {})
             .puis(ClientMajeurEtape {})
-            .puis(VehiculeLouableEtape::new(vehicule_validator))
-            .puis(AbsenceChevauchementEtape {});
-        Self {
-            chaine_reservation: chaine_validation,
-        }
+            .puis(VehiculeLouableEtape::new(Arc::clone(
+                &self.vehicule_validator,
+            )))
+            .puis(AbsenceChevauchementEtape {})
+            .verifier(&demande)?)
     }
 }
 

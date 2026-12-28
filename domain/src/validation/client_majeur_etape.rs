@@ -1,4 +1,4 @@
-use jiff::Span;
+use jiff::{Span, Unit};
 
 use crate::{
     error::domain::DomainError,
@@ -9,14 +9,17 @@ const AGE_MAJORITE: i16 = 18;
 
 pub struct ClientMajeurEtape {}
 
-impl EtapeValidation<DemandeReservation> for ClientMajeurEtape {
-    fn verifier(&self, a_valider: &DemandeReservation) -> Result<(), DomainError> {
-        let age: i16 = (a_valider.aujourdhui().clone()
-            - a_valider.client().get_date_naissance().clone())
-        .get_years();
+impl<'a> EtapeValidation<DemandeReservation<'a>> for ClientMajeurEtape {
+    fn verifier(&self, demande: &DemandeReservation) -> Result<(), DomainError> {
+        let age = demande
+            .aujourdhui()
+            .since((Unit::Year, *demande.client().get_date_naissance()))
+            .map_err(|e| DomainError::TimeError(Box::new(e)))?
+            .get_years();
+
         if age < AGE_MAJORITE {
             return Err(DomainError::ClientMineurError(
-                a_valider.client().get_id().clone(),
+                demande.client().get_id().clone(),
             ));
         }
         Ok(())

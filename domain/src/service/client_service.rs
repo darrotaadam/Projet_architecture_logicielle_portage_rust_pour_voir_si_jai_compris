@@ -17,7 +17,7 @@ pub(crate) struct ClientService {
     persistence_provider: Arc<dyn ClientPersistenceProvider>,
     contract_persistence_provider: Arc<dyn ContractPersistenceProvider>,
     clock: Arc<dyn Clock>,
-    validator: ClientValidator,
+    validator: Arc<ClientValidator>,
 }
 
 impl ClientService {
@@ -25,7 +25,7 @@ impl ClientService {
         persistence_provider: Arc<dyn ClientPersistenceProvider>,
         contract_persistence_provider: Arc<dyn ContractPersistenceProvider>,
         clock: Arc<dyn Clock>,
-        validator: ClientValidator,
+        validator: Arc<ClientValidator>,
     ) -> Self {
         Self {
             persistence_provider,

@@ -20,7 +20,7 @@ pub(crate) struct VehiculeService {
     persistence_provider: Arc<dyn VehiculePersistenceProvider>,
     contract_persistence_provider: Arc<dyn ContractPersistenceProvider>,
     event_publisher: Arc<dyn VehiculeEventPublisher>,
-    validator: VehiculeValidator,
+    validator: Arc<VehiculeValidator>,
     clock: Arc<dyn Clock>,
 }
 
@@ -29,7 +29,7 @@ impl VehiculeService {
         persistence_provider: Arc<dyn VehiculePersistenceProvider>,
         contract_persistence_provider: Arc<dyn ContractPersistenceProvider>,
         event_publisher: Arc<dyn VehiculeEventPublisher>,
-        validator: VehiculeValidator,
+        validator: Arc<VehiculeValidator>,
         clock: Arc<dyn Clock>,
     ) -> Self {
         Self {

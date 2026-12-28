@@ -15,11 +15,11 @@ impl VehiculeLouableEtape {
     }
 }
 
-impl EtapeValidation<DemandeReservation> for VehiculeLouableEtape {
+impl<'a> EtapeValidation<DemandeReservation<'a>> for VehiculeLouableEtape {
     fn verifier(
         &self,
-        a_valider: &DemandeReservation,
+        demande: &DemandeReservation,
     ) -> Result<(), crate::error::domain::DomainError> {
-        self.validator.valider_louable(a_valider.vehicule())
+        self.validator.valider_louable(demande.vehicule())
     }
 }

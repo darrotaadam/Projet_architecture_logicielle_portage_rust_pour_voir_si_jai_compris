@@ -1,4 +1,4 @@
-use std::error::Error;
+use std::{error::Error, sync};
 
 use jiff::civil::DateTime;
 
@@ -30,8 +30,11 @@ pub enum DomainError {
     #[error("Ressource introuvable")]
     RessourceIntrouvableError,
 
-    #[error("Erreur de persistance : {0}")]
+    #[error("Erreur de persistance : [{0}]")]
     PersistenceError(Box<dyn Error + Send + Sync>),
+
+    #[error("Erreur temporelle : [{0}]")]
+    TimeError(Box<dyn Error + Send + Sync>),
 
     #[error("Véhicule en panne : [{0}]")]
     VehiculeEnPanneError(Immatriculation),

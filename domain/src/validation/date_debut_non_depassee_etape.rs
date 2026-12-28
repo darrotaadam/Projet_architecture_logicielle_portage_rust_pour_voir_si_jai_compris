@@ -6,9 +6,9 @@ use crate::{
 #[derive()]
 pub struct DateDebutNonPasseeEtape {}
 
-impl EtapeValidation<DemandeReservation> for DateDebutNonPasseeEtape {
-    fn verifier(&self, a_valider: &DemandeReservation) -> Result<(), DomainError> {
-        if a_valider.contrat().get_date_debut() < a_valider.aujourdhui() {
+impl<'a> EtapeValidation<DemandeReservation<'a>> for DateDebutNonPasseeEtape {
+    fn verifier(&self, demande: &DemandeReservation) -> Result<(), DomainError> {
+        if demande.contrat().get_date_debut() < demande.aujourdhui() {
             return Err(DomainError::IllegalArgumentError(
                 "La date de début du contrat ne peut pas être antérieure à aujourd'hui".to_string(),
             ));

@@ -7,26 +7,26 @@ use crate::{
 };
 
 #[derive(Getters)]
-pub struct DemandeReservation {
+pub struct DemandeReservation<'a> {
     #[getset(get = "pub")]
-    contrat: Contract,
+    contrat: &'a Contract,
     #[getset(get = "pub")]
-    client: Client,
+    client: &'a Client,
     #[getset(get = "pub")]
-    vehicule: Vehicule,
+    vehicule: &'a Vehicule,
     #[getset(get = "pub")]
-    contrats_du_vehicule: Vec<Contract>,
+    contrats_du_vehicule: Vec<&'a Contract>,
     #[getset(get = "pub")]
-    aujourdhui: DateTime,
+    aujourdhui: &'a DateTime,
 }
 
-impl DemandeReservation {
+impl<'a> DemandeReservation<'a> {
     pub fn new(
-        contrat: Contract,
-        client: Client,
-        vehicule: Vehicule,
-        contrats_du_vehicule: Vec<Contract>,
-        aujourdhui: DateTime,
+        contrat: &'a Contract,
+        client: &'a Client,
+        vehicule: &'a Vehicule,
+        contrats_du_vehicule: Vec<&'a Contract>,
+        aujourdhui: &'a DateTime,
     ) -> Result<Self, DomainError> {
         if contrat.get_client_id() != client.get_id() {
             return Err(DomainError::IllegalArgumentError(

@@ -11,7 +11,7 @@ use crate::{
 
 pub struct AbsenceChevauchementEtape {}
 
-impl EtapeValidation<DemandeReservation> for AbsenceChevauchementEtape {
+impl<'a> EtapeValidation<DemandeReservation<'a>> for AbsenceChevauchementEtape {
     fn verifier(&self, demande: &DemandeReservation) -> Result<(), DomainError> {
         let contrat: &Contract = demande.contrat();
         if !contrat.bloque_le_vehicule() {

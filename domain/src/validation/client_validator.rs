@@ -31,7 +31,7 @@ impl ClientValidator {
 }
 
 fn est_meme_enregistrement(client: &Client, existant: &Client) -> bool {
-    client == existant || client.get_id() != existant.get_id()
+    client == existant || client.get_id() == existant.get_id()
 }
 
 fn identites_differentes(

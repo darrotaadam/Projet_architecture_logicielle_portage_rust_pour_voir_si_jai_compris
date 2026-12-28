@@ -14,7 +14,7 @@ impl<T> ChaineValidation<T> {
         self
     }
 
-    pub fn verifier(&mut self, a_valider: &T) -> Result<(), DomainError> {
+    pub fn verifier(&self, a_valider: &T) -> Result<(), DomainError> {
         self.etapes
             .iter()
             .try_for_each(|etape| etape.verifier(a_valider))
