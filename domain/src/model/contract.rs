@@ -38,6 +38,14 @@ impl Contract {
             status: status.unwrap_or_default(),
         }
     }
+
+    pub fn en_attente(self, id: ContractId) -> Self {
+        Self {
+            id,
+            status: StatutContrat::EnAttente,
+            ..self
+        }
+    }
 }
 
 impl Contract {

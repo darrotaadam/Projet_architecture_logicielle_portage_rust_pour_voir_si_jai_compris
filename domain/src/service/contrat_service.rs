@@ -1,7 +1,3 @@
-use async_trait::async_trait;
-use jiff::civil::DateTime;
-use uuid::Timestamp;
-
 use crate::clock::Clock;
 use crate::error::domain::DomainError;
 use crate::model::client::Client;
@@ -19,7 +15,10 @@ use crate::ports::out::{
 };
 use crate::validation::contrat_validator::ContratValidator;
 use crate::validation::demande_reservation::DemandeReservation;
+use async_trait::async_trait;
+use jiff::civil::DateTime;
 use std::sync::Arc;
+use uuid::Timestamp;
 pub struct ContratService {
     contrat_persistence_provider: Arc<dyn ContractPersistenceProvider>,
     client_persitence_provider: Arc<dyn ClientPersistenceProvider>,
@@ -35,14 +34,7 @@ impl ContratUseCase for ContratService {
         let client: Client = self.trouver_client(contrat.get_client_id()).await?;
         let vehicule: Vehicule = self.trouver_vehicule(contrat.get_vehicule_id()).await?;
 
-        let nouveau_contrat = Contract::new(
-            ContractId::generate(self.clock.now()),
-            *contrat.get_client_id(),
-            *contrat.get_vehicule_id(),
-            *contrat.get_date_debut(),
-            *contrat.get_date_fin(),
-            Some(StatutContrat::EnAttente),
-        );
+        let nouveau_contrat = Contract::en_attente(contrat, ContractId::generate(self.clock.now()));
 
         self.valider_reservation(&nouveau_contrat, &client, &vehicule, &aujourdhui)
             .await?;
