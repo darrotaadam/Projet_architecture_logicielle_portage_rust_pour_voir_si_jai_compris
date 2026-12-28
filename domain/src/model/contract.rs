@@ -10,6 +10,7 @@ use crate::{
     },
 };
 
+#[derive(Debug, PartialEq)]
 pub struct Contract {
     id: ContractId,
     client_id: ClientId,

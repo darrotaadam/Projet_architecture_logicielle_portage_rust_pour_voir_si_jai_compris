@@ -56,4 +56,7 @@ pub enum DomainError {
 
     #[error("{0} : [{1}]")]
     ContratNonModifiableError(String, ContractId),
+
+    #[error("Une location active existe déjà pour ce véhicule sur cette période : [{0}]")]
+    ChevauchementLocationError(Immatriculation),
 }
