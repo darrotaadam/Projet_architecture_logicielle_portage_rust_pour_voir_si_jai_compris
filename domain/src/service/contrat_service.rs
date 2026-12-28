@@ -246,11 +246,6 @@ impl ContratUseCase for ContratService {
         .await
     }
 
-    /* if (map.get(key) == null) {
-        V newValue = mappingFunction.apply(key);
-        if (newValue != null)
-            map.put(key, newValue);
-    }*/
     async fn cancel_pending_contracts_of_damaged_vehicles(
         &self,
     ) -> Result<Vec<Contract>, DomainError> {
