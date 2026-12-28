@@ -4,7 +4,10 @@ use jiff::civil::DateTime;
 
 use crate::model::{
     client::Client,
-    new_type::{client_id::ClientId, immatriculation::Immatriculation, num_permis::NumPermis},
+    new_type::{
+        client_id::ClientId, contract_id::ContractId, immatriculation::Immatriculation,
+        num_permis::NumPermis,
+    },
 };
 
 #[derive(Debug, thiserror::Error)]
@@ -47,4 +50,10 @@ pub enum DomainError {
 
     #[error("Des contrats sont associés au véhicule : [{0}]")]
     VehiculeAvecContratsActifsError(Immatriculation),
+
+    #[error("Le client doit être majeur pour réserver un véhicule : [{0}]")]
+    ClientMineurError(ClientId),
+
+    #[error("{0} : [{1}]")]
+    ContratNonModifiableError(String, ContractId),
 }

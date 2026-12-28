@@ -1,5 +1,5 @@
 #[derive(Debug, PartialEq)]
-pub enum ContractStatus {
+pub enum StatutContrat {
     EnAttente,
     EnCours,
     Termine,
@@ -7,7 +7,7 @@ pub enum ContractStatus {
     Annule,
 }
 
-impl Default for ContractStatus {
+impl Default for StatutContrat {
     fn default() -> Self {
         Self::EnAttente
     }

@@ -2,7 +2,7 @@ use uuid::Uuid;
 
 use crate::clock::Clock;
 use crate::error::domain::DomainError;
-use crate::model::new_type::contract_status::ContractStatus;
+use crate::model::new_type::contract_status::StatutContrat;
 use crate::model::{client::Client, contract::Contract, new_type::client_id::ClientId};
 use crate::ports::r#in::client_usecase::ClientUseCase;
 use crate::ports::out::{

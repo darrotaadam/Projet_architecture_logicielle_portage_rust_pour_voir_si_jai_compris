@@ -29,7 +29,7 @@ impl VehiculeValidator {
         }
     }
 
-    pub fn valider_louable(&self, vehicule: Vehicule) -> Result<(), DomainError> {
+    pub fn valider_louable(&self, vehicule: &Vehicule) -> Result<(), DomainError> {
         match vehicule.peut_etre_loue() {
             false => Err(DomainError::VehiculeEnPanneError(
                 vehicule.get_immatriculation().clone(),

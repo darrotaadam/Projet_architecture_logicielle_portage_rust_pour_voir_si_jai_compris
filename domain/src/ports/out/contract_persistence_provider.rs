@@ -4,7 +4,7 @@ use crate::{
     error::domain::DomainError,
     model::{
         contract::Contract,
-        new_type::contract_status::ContractStatus,
+        new_type::contract_status::StatutContrat,
         new_type::{
             client_id::ClientId, contract_id::ContractId, immatriculation::Immatriculation,
         },
@@ -21,6 +21,6 @@ pub trait ContractPersistenceProvider: Sync + Send {
         immatriculation: &Immatriculation,
     ) -> Result<Vec<Contract>, DomainError>;
     async fn find_by_client_id(&self, client_id: &ClientId) -> Result<Vec<Contract>, DomainError>;
-    async fn find_by_status(&self, status: &ContractStatus) -> Result<Vec<Contract>, DomainError>;
+    async fn find_by_status(&self, status: &StatutContrat) -> Result<Vec<Contract>, DomainError>;
     async fn delete(&self, contract: Contract) -> Result<(), DomainError>;
 }

@@ -1,6 +1,6 @@
 use crate::error::domain::DomainError;
 use crate::event::vehicule_en_panne_event::VehiculeEnPanneEvent;
-use crate::model::new_type::contract_status::ContractStatus;
+use crate::model::new_type::contract_status::StatutContrat;
 use crate::model::{
     new_type::immatriculation::Immatriculation, new_type::vehicle_status::VehicleStatus,
     vehicule::Vehicule,
@@ -146,7 +146,7 @@ impl VehiculeUseCase for VehiculeService {
             .await?
             .iter()
             .any(|contract| {
-                [ContractStatus::EnCours, ContractStatus::EnRetard].contains(contract.get_status())
+                [StatutContrat::EnCours, StatutContrat::EnRetard].contains(contract.get_status())
             });
         vehicule.remettre_disponible();
         if contrat_en_cours {
