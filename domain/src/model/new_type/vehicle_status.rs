@@ -1,5 +1,5 @@
 #[derive(Debug, PartialEq, Clone)]
-pub enum VehicleStatus {
+pub enum StatutVehicule {
     Disponible,
     EnLocation,
     EnPanne,

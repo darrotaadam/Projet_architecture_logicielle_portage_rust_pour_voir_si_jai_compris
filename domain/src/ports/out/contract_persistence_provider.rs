@@ -21,6 +21,6 @@ pub trait ContractPersistenceProvider: Sync + Send {
         immatriculation: &Immatriculation,
     ) -> Result<Vec<Contract>, DomainError>;
     async fn find_by_client_id(&self, client_id: &ClientId) -> Result<Vec<Contract>, DomainError>;
-    async fn find_by_status(&self, status: &StatutContrat) -> Result<Vec<Contract>, DomainError>;
-    async fn delete(&self, contract: Contract) -> Result<(), DomainError>;
+    async fn find_by_status(&self, status: StatutContrat) -> Result<Vec<Contract>, DomainError>;
+    async fn delete_by_id(&self, id: ContractId) -> Result<(), DomainError>;
 }

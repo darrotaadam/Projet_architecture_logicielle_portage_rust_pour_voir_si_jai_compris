@@ -2,7 +2,7 @@ use crate::error::domain::DomainError;
 use crate::event::vehicule_en_panne_event::VehiculeEnPanneEvent;
 use crate::model::new_type::contract_status::StatutContrat;
 use crate::model::{
-    new_type::immatriculation::Immatriculation, new_type::vehicle_status::VehicleStatus,
+    new_type::immatriculation::Immatriculation, new_type::vehicle_status::StatutVehicule,
     vehicule::Vehicule,
 };
 use crate::ports::r#in::vehicule_use_case::VehiculeUseCase;
@@ -45,7 +45,7 @@ impl VehiculeService {
 #[async_trait::async_trait]
 impl VehiculeUseCase for VehiculeService {
     async fn create(&self, vehicule: Vehicule) -> Result<Vehicule, DomainError> {
-        if vehicule.get_status() == &VehicleStatus::EnLocation {
+        if vehicule.get_status() == &StatutVehicule::EnLocation {
             return Err(DomainError::VehiculeEnLocationError(
                 vehicule.get_immatriculation().clone(),
             ));
@@ -91,7 +91,7 @@ impl VehiculeUseCase for VehiculeService {
 
     async fn delete(&self, immatriculation: Immatriculation) -> Result<(), DomainError> {
         let vehicule = self.read(&immatriculation).await?;
-        if vehicule.get_status() == &VehicleStatus::EnLocation {
+        if vehicule.get_status() == &StatutVehicule::EnLocation {
             return Err(DomainError::VehiculeEnLocationError(immatriculation));
         }
         match self
@@ -119,7 +119,7 @@ impl VehiculeUseCase for VehiculeService {
         let mut vehicule = self.read(&immatriculation).await?;
         let status_precedent = vehicule.get_status().clone();
 
-        if status_precedent == VehicleStatus::EnPanne {
+        if status_precedent == StatutVehicule::EnPanne {
             return Ok(vehicule);
         }
 
