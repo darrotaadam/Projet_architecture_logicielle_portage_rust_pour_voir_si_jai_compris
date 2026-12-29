@@ -1,0 +1,13 @@
+[package]
+name = "mongo"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+mongodb = "3.11.0"
+domain = { version = "0.1.0", path = "../domain" }
+serde = { version = "1.0", features = ["derive"] }
+tokio = { version = "1.0", features = ["full"] }
+getset = "0.1.8"
+jiff = "1.1.1"
+uuid = { version = "1.29.3", features = ["v7"]}
