@@ -23,8 +23,8 @@ pub struct ClientEntity {
     adresse: String,
 }
 
-impl From<Client> for ClientEntity {
-    fn from(client: Client) -> Self {
+impl From<&Client> for ClientEntity {
+    fn from(client: &Client) -> Self {
         Self {
             id: client.get_id().to_string(),
             prenom: client.get_prenom().clone(),
