@@ -33,7 +33,7 @@ impl<'a> DemandeReservation<'a> {
                 "Le client fourni ne correspond pas au contrat".to_string(),
             ));
         }
-        if contrat.vehicule_id() != vehicule.get_immatriculation() {
+        if contrat.vehicule_id() != vehicule.immatriculation() {
             return Err(DomainError::IllegalArgumentError(
                 "Le véhicule fourni ne correspond pas au contrat".to_string(),
             ));

@@ -29,7 +29,7 @@ impl<'a> EtapeValidation<DemandeReservation<'a>> for AbsenceChevauchementEtape {
                 &fin_occupation(existant, demande.aujourdhui()),
             )? {
                 return Err(DomainError::ChevauchementLocationError(
-                    demande.vehicule().get_immatriculation().clone(),
+                    demande.vehicule().immatriculation().clone(),
                 ));
             }
         }

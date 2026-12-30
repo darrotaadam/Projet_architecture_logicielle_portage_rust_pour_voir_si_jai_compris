@@ -45,17 +45,17 @@ impl VehiculeService {
 #[async_trait::async_trait]
 impl VehiculeUseCase for VehiculeService {
     async fn create(&self, vehicule: Vehicule) -> Result<Vehicule, DomainError> {
-        if vehicule.get_status() == &StatutVehicule::EnLocation {
+        if vehicule.status() == &StatutVehicule::EnLocation {
             return Err(DomainError::VehiculeEnLocationError(
-                vehicule.get_immatriculation().clone(),
+                vehicule.immatriculation().clone(),
             ));
         }
         self.validator
-            .valider_date_acquisition(vehicule.get_date_acquisition())?;
+            .valider_date_acquisition(vehicule.date_acquisition())?;
         self.validator.valider_unicite_immatriculation(
             &vehicule,
             self.persistence_provider
-                .find_by_immatriculation(vehicule.get_immatriculation())
+                .find_by_immatriculation(vehicule.immatriculation())
                 .await?
                 .as_ref(),
         )?;
@@ -76,22 +76,22 @@ impl VehiculeUseCase for VehiculeService {
     }
 
     async fn update(&self, vehicule: Vehicule) -> Result<Vehicule, DomainError> {
-        let mut existant = self.read(vehicule.get_immatriculation()).await?;
+        let mut existant = self.read(vehicule.immatriculation()).await?;
         self.validator
-            .valider_date_acquisition(vehicule.get_date_acquisition())?;
+            .valider_date_acquisition(vehicule.date_acquisition())?;
         existant.modifier_caracteristiques(
-            vehicule.get_marque().clone(),
-            vehicule.get_modele().clone(),
-            vehicule.get_motorisation().clone(),
-            vehicule.get_couleur().clone(),
-            *vehicule.get_date_acquisition(),
+            vehicule.marque().clone(),
+            vehicule.modele().clone(),
+            vehicule.motorisation().clone(),
+            vehicule.couleur().clone(),
+            *vehicule.date_acquisition(),
         );
         Ok(self.persistence_provider.save(existant).await?)
     }
 
     async fn delete(&self, immatriculation: Immatriculation) -> Result<(), DomainError> {
         let vehicule = self.read(&immatriculation).await?;
-        if vehicule.get_status() == &StatutVehicule::EnLocation {
+        if vehicule.status() == &StatutVehicule::EnLocation {
             return Err(DomainError::VehiculeEnLocationError(immatriculation));
         }
         match self
@@ -117,7 +117,7 @@ impl VehiculeUseCase for VehiculeService {
         immatriculation: Immatriculation,
     ) -> Result<Vehicule, DomainError> {
         let mut vehicule = self.read(&immatriculation).await?;
-        let status_precedent = vehicule.get_status().clone();
+        let status_precedent = vehicule.status().clone();
 
         if status_precedent == StatutVehicule::EnPanne {
             return Ok(vehicule);

@@ -73,7 +73,7 @@ impl ContratUseCase for ContratService {
         let vehicule = self.trouver_vehicule(contrat.vehicule_id()).await?;
         let contrat_modifie = existant.modifier_details(
             client.id().clone(),
-            vehicule.get_immatriculation().clone(),
+            vehicule.immatriculation().clone(),
             *contrat.date_debut(),
             *contrat.date_fin(),
         )?;
@@ -118,14 +118,14 @@ impl ContratUseCase for ContratService {
                 contrat.id().clone(),
             ));
         }
-        if *vehicule.get_status() == StatutVehicule::EnPanne {
+        if *vehicule.status() == StatutVehicule::EnPanne {
             return Err(DomainError::VehiculeEnPanneError(
-                vehicule.get_immatriculation().clone(),
+                vehicule.immatriculation().clone(),
             ));
         }
-        if *vehicule.get_status() == StatutVehicule::EnLocation {
+        if *vehicule.status() == StatutVehicule::EnLocation {
             return Err(DomainError::VehiculeEnLocationError(
-                vehicule.get_immatriculation().clone(),
+                vehicule.immatriculation().clone(),
             ));
         }
         contrat.demarrer()?;
@@ -146,7 +146,7 @@ impl ContratUseCase for ContratService {
             ));
         }
         contrat.terminer()?;
-        if *vehicule.get_status() == StatutVehicule::EnLocation {
+        if *vehicule.status() == StatutVehicule::EnLocation {
             vehicule.terminer_location()?;
         }
         let contrat_enregistre = self.contrat_persistence_provider.save(contrat).await?;
@@ -232,7 +232,7 @@ impl ContratUseCase for ContratService {
         immatriculation: Immatriculation,
     ) -> Result<Vec<Contract>, DomainError> {
         let vehicule = self.trouver_vehicule(&immatriculation).await?;
-        if *vehicule.get_status() != StatutVehicule::EnPanne {
+        if *vehicule.status() != StatutVehicule::EnPanne {
             return Ok(Vec::new());
         }
         self.annuler(
@@ -279,7 +279,7 @@ impl ContratService {
                 .find_by_immatriculation(&immatriculation)
                 .await?
             {
-                Some(vehicule) => *vehicule.get_status() == StatutVehicule::EnPanne,
+                Some(vehicule) => *vehicule.status() == StatutVehicule::EnPanne,
                 None => false,
             },
         )

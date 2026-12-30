@@ -1,3 +1,4 @@
+use getset::Getters;
 use jiff::civil::DateTime;
 
 use crate::{
@@ -7,7 +8,8 @@ use crate::{
         vehicle_status::StatutVehicule::{self, Disponible},
     },
 };
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Getters)]
+#[getset(get = "pub")]
 pub struct Vehicule {
     immatriculation: Immatriculation,
     marque: String,
@@ -41,30 +43,6 @@ impl Vehicule {
 }
 
 impl Vehicule {
-    pub fn get_immatriculation(&self) -> &Immatriculation {
-        &self.immatriculation
-    }
-    pub fn get_marque(&self) -> &String {
-        &self.marque
-    }
-    pub fn get_modele(&self) -> &String {
-        &self.marque
-    }
-    pub fn get_motorisation(&self) -> &String {
-        &self.motorisation
-    }
-    pub fn get_couleur(&self) -> &String {
-        &self.couleur
-    }
-    pub fn get_date_acquisition(&self) -> &DateTime {
-        &self.date_acquisition
-    }
-    pub fn get_status(&self) -> &StatutVehicule {
-        &self.status
-    }
-}
-
-impl Vehicule {
     fn set_marque(&mut self, marque: String) -> &mut Self {
         self.marque = marque;
         self
@@ -92,25 +70,25 @@ impl Vehicule {
 
 impl Vehicule {
     pub fn peut_etre_loue(&self) -> bool {
-        self.get_status() != &StatutVehicule::EnPanne
+        self.status() != &StatutVehicule::EnPanne
     }
 
     pub fn demarer_location(&mut self) -> Result<(), DomainError> {
-        match self.get_status() {
+        match self.status() {
             StatutVehicule::EnPanne => Err(DomainError::VehiculeEnPanneError(
-                self.get_immatriculation().clone(),
+                self.immatriculation().clone(),
             )),
             StatutVehicule::EnLocation => Err(DomainError::VehiculeDejaLoueError(
-                self.get_immatriculation().clone(),
+                self.immatriculation().clone(),
             )),
             Disponible => Ok(self.set_status(StatutVehicule::EnLocation)),
         }
     }
 
     pub fn terminer_location(&mut self) -> Result<(), DomainError> {
-        if self.get_status() == &StatutVehicule::EnLocation {
+        if self.status() == &StatutVehicule::EnLocation {
             Err(DomainError::VehiculePasEnLocationError(
-                self.get_immatriculation().clone(),
+                self.immatriculation().clone(),
             ))
         } else {
             Ok(self.set_status(StatutVehicule::Disponible))
@@ -122,9 +100,9 @@ impl Vehicule {
     }
 
     pub fn remettre_disponible(&mut self) -> Result<(), DomainError> {
-        if self.get_status() == &StatutVehicule::EnLocation {
+        if self.status() == &StatutVehicule::EnLocation {
             Err(DomainError::VehiculeEnLocationError(
-                self.get_immatriculation().clone(),
+                self.immatriculation().clone(),
             ))
         } else {
             Ok(self.set_status(StatutVehicule::Disponible))
