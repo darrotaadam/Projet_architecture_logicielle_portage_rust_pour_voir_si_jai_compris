@@ -2,7 +2,10 @@ use crate::entities::client_entity::ClientEntity;
 use async_trait::async_trait;
 use domain::{
     error::domain::DomainError,
-    model::{client::Client, new_type::client_id::ClientId},
+    model::{
+        client::Client,
+        new_type::{client_id::ClientId, num_permis::NumPermis},
+    },
     ports::out::client_persistence_provider::ClientPersistenceProvider,
 };
 use futures_util::stream::TryStreamExt;
@@ -132,5 +135,27 @@ impl ClientPersistenceProvider for ClientMongoPersistenceProvider {
             .map_err(|err| DomainError::PersistenceError(Box::new(err)))?
             .map(Client::try_from)
             .transpose()
+    }
+
+    async fn find_by_num_permis(
+        &self,
+        num_permis: &NumPermis,
+    ) -> Result<Option<Client>, DomainError> {
+        self.collection
+            .find_one(doc! {"numPermis": num_permis.to_string()})
+            .collation(collation_fr())
+            .await
+            .map_err(|err| DomainError::PersistenceError(Box::new(err)))?
+            .map(Client::try_from)
+            .transpose()
+    }
+
+    async fn delete_by_id(&self, client: ClientId) -> Result<(), DomainError> {
+        self.collection
+            .delete_one(doc! {"_id": client.to_string()})
+            .collation(collation_fr())
+            .await
+            .map_err(|err| DomainError::PersistenceError(Box::new(err)))?;
+        Ok(())
     }
 }
