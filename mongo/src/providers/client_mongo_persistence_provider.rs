@@ -1,5 +1,7 @@
+use async_trait::async_trait;
 use domain::{
-    error::domain::DomainError, model::client::Client,
+    error::domain::DomainError,
+    model::{client::Client, new_type::client_id::ClientId},
     ports::out::client_persistence_provider::ClientPersistenceProvider,
 };
 use mongodb::{
@@ -76,6 +78,7 @@ impl ClientMongoPersistenceProvider {
     }
 }
 
+#[async_trait]
 impl ClientPersistenceProvider for ClientMongoPersistenceProvider {
     async fn save(&self, client: Client) -> Result<Client, DomainError> {
         let entity = ClientEntity::from(&client);
@@ -87,5 +90,16 @@ impl ClientPersistenceProvider for ClientMongoPersistenceProvider {
             .map_err(|e| map_persistence_error(e, &client))?
             .ok_or(DomainError::RessourceIntrouvableError)?
             .try_into()
+    }
+
+    async fn find_by_id(&self, id: &ClientId) -> Result<Option<Client>, DomainError> {
+        let entity_id = id.to_string();
+        self.collection
+            .find_one(doc! {"_id": &entity_id})
+            .collation(collation_fr())
+            .await
+            .map_err(|e| DomainError::PersistenceError(Box::new(e)))?
+            .map(|entity| Client::try_from(entity))
+            .transpose()
     }
 }
