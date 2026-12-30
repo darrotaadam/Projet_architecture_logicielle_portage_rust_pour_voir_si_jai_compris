@@ -12,3 +12,4 @@ getset = "0.1.8"
 jiff = "1.1.1"
 uuid = { version = "1.29.3", features = ["v7"]}
 async-trait = "0.1.95"
+futures-util = "0.3.34"

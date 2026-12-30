@@ -1,18 +1,18 @@
+use crate::entities::client_entity::ClientEntity;
 use async_trait::async_trait;
 use domain::{
     error::domain::DomainError,
     model::{client::Client, new_type::client_id::ClientId},
     ports::out::client_persistence_provider::ClientPersistenceProvider,
 };
+use futures_util::stream::TryStreamExt;
+use jiff::civil::DateTime;
 use mongodb::{
     Collection, Database, IndexModel,
     bson::doc,
     error::{ErrorKind, WriteFailure},
     options::{Collation, CollationStrength, IndexOptions, ReturnDocument},
 };
-
-use crate::entities::client_entity::ClientEntity;
-
 pub struct ClientMongoPersistenceProvider {
     collection: Collection<ClientEntity>,
 }
@@ -100,6 +100,37 @@ impl ClientPersistenceProvider for ClientMongoPersistenceProvider {
             .await
             .map_err(|e| DomainError::PersistenceError(Box::new(e)))?
             .map(|entity| Client::try_from(entity))
+            .transpose()
+    }
+
+    async fn find_all(&self) -> Result<Vec<Client>, DomainError> {
+        let entites: Vec<ClientEntity> = self
+            .collection
+            .find(doc! {})
+            .await
+            .map_err(|err| DomainError::PersistenceError(Box::new(err)))?
+            .try_collect()
+            .await
+            .map_err(|err| DomainError::PersistenceError(Box::new(err)))?;
+
+        entites
+            .into_iter()
+            .map(|entity| Client::try_from(entity))
+            .collect()
+    }
+
+    async fn find_by_identity(
+        &self,
+        nom: &String,
+        prenom: &String,
+        date_naissance: &DateTime,
+    ) -> Result<Option<Client>, DomainError> {
+        self.collection
+            .find_one(doc! {"nom":nom, "prenom": prenom, "dateNaissance": date_naissance.date().to_string()})
+            .collation(collation_fr())
+            .await
+            .map_err(|err| DomainError::PersistenceError(Box::new(err)))?
+            .map(Client::try_from)
             .transpose()
     }
 }
