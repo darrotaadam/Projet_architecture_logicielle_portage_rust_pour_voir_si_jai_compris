@@ -50,7 +50,7 @@ impl TryFrom<ClientEntity> for Client {
             .map_err(|err| DomainError::PersistenceError(Box::new(err)))?;
         Ok(Client::new(
             ClientId(id),
-            entity.prenom,
+            entity.prenom, // tester entity..
             entity.nom,
             date,
             NumPermis(entity.num_permis),
