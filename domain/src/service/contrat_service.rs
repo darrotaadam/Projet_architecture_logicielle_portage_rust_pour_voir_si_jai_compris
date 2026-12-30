@@ -38,8 +38,8 @@ pub struct ContratService {
 impl ContratUseCase for ContratService {
     async fn create(&self, contrat: Contract) -> Result<Contract, DomainError> {
         let aujourdhui: DateTime = self.clock.now_local();
-        let client: Client = self.trouver_client(contrat.get_client_id()).await?;
-        let vehicule: Vehicule = self.trouver_vehicule(contrat.get_vehicule_id()).await?;
+        let client: Client = self.trouver_client(contrat.client_id()).await?;
+        let vehicule: Vehicule = self.trouver_vehicule(contrat.vehicule_id()).await?;
 
         let nouveau_contrat = Contract::en_attente(contrat, ContractId::generate(self.clock.now()));
 
@@ -60,22 +60,22 @@ impl ContratUseCase for ContratService {
     }
 
     async fn update(&self, contrat: Contract) -> Result<Contract, DomainError> {
-        let existant = self.trouver_contrat(contrat.get_id()).await?;
-        if *existant.get_status() != StatutContrat::EnAttente {
+        let existant = self.trouver_contrat(contrat.id()).await?;
+        if *existant.status() != StatutContrat::EnAttente {
             return Err(DomainError::ContratNonModifiableError(
                 "Seul un contrat EN_ATTENTE peut être modifié".to_string(),
-                contrat.get_id().clone(),
+                contrat.id().clone(),
             ));
         }
 
         let aujourdhui = self.clock.now_local();
-        let client = self.trouver_client(contrat.get_client_id()).await?;
-        let vehicule = self.trouver_vehicule(contrat.get_vehicule_id()).await?;
+        let client = self.trouver_client(contrat.client_id()).await?;
+        let vehicule = self.trouver_vehicule(contrat.vehicule_id()).await?;
         let contrat_modifie = existant.modifier_details(
             client.id().clone(),
             vehicule.get_immatriculation().clone(),
-            *contrat.get_date_debut(),
-            *contrat.get_date_fin(),
+            *contrat.date_debut(),
+            *contrat.date_fin(),
         )?;
         self.valider_reservation(&contrat_modifie, &client, &vehicule, &aujourdhui)
             .await?;
@@ -87,10 +87,10 @@ impl ContratUseCase for ContratService {
 
     async fn delete(&self, id: ContractId) -> Result<(), DomainError> {
         let contrat = self.trouver_contrat(&id).await?;
-        if [StatutContrat::EnCours, StatutContrat::EnRetard].contains(contrat.get_status()) {
+        if [StatutContrat::EnCours, StatutContrat::EnRetard].contains(contrat.status()) {
             return Err(DomainError::ContratNonModifiableError(
                 "Un contrat EN_COURS ou EN_RETARD ne peut pas être supprimé".to_string(),
-                contrat.get_id().clone(),
+                contrat.id().clone(),
             ));
         }
         self.contrat_persistence_provider.delete_by_id(id).await
@@ -98,24 +98,24 @@ impl ContratUseCase for ContratService {
 
     async fn start(&self, id: ContractId) -> Result<Contract, DomainError> {
         let mut contrat = self.trouver_contrat(&id).await?;
-        let mut vehicule = self.trouver_vehicule(contrat.get_vehicule_id()).await?;
-        if *contrat.get_status() != StatutContrat::EnAttente {
+        let mut vehicule = self.trouver_vehicule(contrat.vehicule_id()).await?;
+        if *contrat.status() != StatutContrat::EnAttente {
             return Err(DomainError::ContratNonModifiableError(
                 "Seul un contrat EN_ATTENTE peut être démarré".to_string(),
-                contrat.get_id().clone(),
+                contrat.id().clone(),
             ));
         }
         let aujourdhui = self.clock.now_local();
-        if aujourdhui < *contrat.get_date_debut() {
+        if aujourdhui < *contrat.date_debut() {
             return Err(DomainError::ContratNonModifiableError(
                 "Un contrat ne peut pas démarrer avant sa date de début".to_string(),
-                contrat.get_id().clone(),
+                contrat.id().clone(),
             ));
         }
-        if aujourdhui > *contrat.get_date_fin() {
+        if aujourdhui > *contrat.date_fin() {
             return Err(DomainError::ContratNonModifiableError(
                 "Un contrat ne peut pas démarrer après sa date de fin".to_string(),
-                contrat.get_id().clone(),
+                contrat.id().clone(),
             ));
         }
         if *vehicule.get_status() == StatutVehicule::EnPanne {
@@ -137,12 +137,12 @@ impl ContratUseCase for ContratService {
 
     async fn finish(&self, id: ContractId) -> Result<Contract, DomainError> {
         let mut contrat = self.trouver_contrat(&id).await?;
-        let mut vehicule = self.trouver_vehicule(contrat.get_vehicule_id()).await?;
+        let mut vehicule = self.trouver_vehicule(contrat.vehicule_id()).await?;
 
-        if [StatutContrat::EnCours, StatutContrat::EnRetard].contains(contrat.get_status()) {
+        if [StatutContrat::EnCours, StatutContrat::EnRetard].contains(contrat.status()) {
             return Err(DomainError::ContratNonModifiableError(
                 "Seul un contrat EN_COURS ou EN_RETARD peut être terminé".to_string(),
-                contrat.get_id().clone(),
+                contrat.id().clone(),
             ));
         }
         contrat.terminer()?;
@@ -167,7 +167,7 @@ impl ContratUseCase for ContratService {
             .find_by_status(StatutContrat::EnCours)
             .await?
             .into_iter()
-            .filter(|contrat| aujourdhui > *contrat.get_date_fin())
+            .filter(|contrat| aujourdhui > *contrat.date_fin())
             .collect();
 
         let mut contrats_enregistres = Vec::with_capacity(contrats_mis_en_retard.len());
@@ -187,7 +187,7 @@ impl ContratUseCase for ContratService {
             .into_iter()
             .filter(|contrat| {
                 aujourdhui
-                    > contrat.get_date_fin().clone()
+                    > contrat.date_fin().clone()
                         + Span::new().days(DELAI_TOLERE_AVANT_ANNULATION_JOURS as i64)
             })
             .collect();
@@ -197,11 +197,11 @@ impl ContratUseCase for ContratService {
             .find_by_status(StatutContrat::EnAttente)
             .await?
             .into_iter()
-            .filter(|contrat| !(*contrat.get_date_debut() > aujourdhui))
+            .filter(|contrat| !(*contrat.date_debut() > aujourdhui))
             .filter(|contrat| {
                 contrats_en_retard.iter().any(|en_retard| {
-                    *en_retard.get_vehicule_id() == *contrat.get_vehicule_id()
-                        && *en_retard.get_date_fin() < *contrat.get_date_debut()
+                    *en_retard.vehicule_id() == *contrat.vehicule_id()
+                        && *en_retard.date_fin() < *contrat.date_debut()
                 })
             })
             .collect();
@@ -221,7 +221,7 @@ impl ContratUseCase for ContratService {
                 .find_by_status(StatutContrat::EnAttente)
                 .await?
                 .into_iter()
-                .filter(|contrat| *contrat.get_date_fin() < aujourdhui)
+                .filter(|contrat| *contrat.date_fin() < aujourdhui)
                 .collect(),
         )
         .await
@@ -240,7 +240,7 @@ impl ContratUseCase for ContratService {
                 .find_by_vehicle_id(&immatriculation)
                 .await?
                 .into_iter()
-                .filter(|contrat| *contrat.get_status() == StatutContrat::EnAttente)
+                .filter(|contrat| *contrat.status() == StatutContrat::EnAttente)
                 .collect(),
         )
         .await
@@ -258,7 +258,7 @@ impl ContratUseCase for ContratService {
         let mut contrats_a_bloquer: Vec<Contract> = Vec::new();
 
         for contrat in contrats_en_attente {
-            let id = contrat.get_vehicule_id();
+            let id = contrat.vehicule_id();
             let en_panne = match vehicule_en_panne.entry(id.clone()) {
                 Entry::Occupied(entry) => *entry.get(),
                 Entry::Vacant(entry) => *entry.insert(self.est_en_panne(id).await?),
@@ -302,11 +302,11 @@ impl ContratService {
         aujourdhui: &DateTime,
     ) -> Result<(), DomainError> {
         self.vehicule_persitence_provider
-            .verrouiller_pour_reservation(contrat.get_vehicule_id())
+            .verrouiller_pour_reservation(contrat.vehicule_id())
             .await;
         let contrats_du_vehicule: Vec<Contract> = self
             .contrat_persistence_provider
-            .find_by_vehicle_id(contrat.get_vehicule_id())
+            .find_by_vehicle_id(contrat.vehicule_id())
             .await?;
         self.contrat_validator
             .valider_reservation(DemandeReservation::new(

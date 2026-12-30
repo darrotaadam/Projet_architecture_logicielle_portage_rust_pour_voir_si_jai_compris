@@ -1,5 +1,6 @@
 use std::ops::Deref;
 
+use getset::Getters;
 use jiff::civil::DateTime;
 
 use crate::{
@@ -10,7 +11,8 @@ use crate::{
     },
 };
 
-#[derive(Debug, PartialEq)]
+#[derive(Debug, PartialEq, Getters)]
+#[getset(get = "pub")]
 pub struct Contract {
     id: ContractId,
     client_id: ClientId,
@@ -64,55 +66,53 @@ impl Contract {
         autre_fin: &DateTime,
     ) -> Result<bool, DomainError> {
         Self::valider_periode(autre_debut, autre_fin)?;
-        Ok(!(self.get_date_debut() > autre_fin) && !(self.get_date_fin() < autre_debut))
+        Ok(!(self.date_debut() > autre_fin) && !(self.date_fin() < autre_debut))
     }
 
     pub fn bloque_le_vehicule(&self) -> bool {
-        *self.get_status() == StatutContrat::EnAttente
-            || *self.get_status() == StatutContrat::EnCours
-            || *self.get_status() == StatutContrat::EnRetard
+        *self.status() == StatutContrat::EnAttente
+            || *self.status() == StatutContrat::EnCours
+            || *self.status() == StatutContrat::EnRetard
     }
 
     pub fn demarrer(&mut self) -> Result<(), DomainError> {
-        if *self.get_status() != StatutContrat::EnAttente {
+        if *self.status() != StatutContrat::EnAttente {
             return Err(DomainError::ContratNonModifiableError(
                 "Seul un contrat EN_ATTENTE peut être démarré".to_string(),
-                self.get_id().clone(),
+                self.id().clone(),
             ));
         }
         Ok(self.status = StatutContrat::EnCours)
     }
 
     pub fn terminer(&mut self) -> Result<(), DomainError> {
-        if *self.get_status() != StatutContrat::EnCours
-            && *self.get_status() != StatutContrat::EnRetard
-        {
+        if *self.status() != StatutContrat::EnCours && *self.status() != StatutContrat::EnRetard {
             return Err(DomainError::ContratNonModifiableError(
                 "Seul un contrat EN_COURS ou EN_RETARD peut être terminé".to_string(),
-                self.get_id().clone(),
+                self.id().clone(),
             ));
         }
         Ok(self.status = StatutContrat::Termine)
     }
 
     pub fn marquer_en_retard(&mut self, date_actuelle: DateTime) {
-        if (*self.get_status() == StatutContrat::EnCours && date_actuelle > *self.get_date_fin()) {
+        if (*self.status() == StatutContrat::EnCours && date_actuelle > *self.date_fin()) {
             self.status = StatutContrat::EnRetard
         }
     }
 
     pub fn annuler(&mut self) -> Result<(), DomainError> {
-        match *self.get_status() {
+        match *self.status() {
             StatutContrat::Annule => Ok(()),
             StatutContrat::Termine => Err(DomainError::ContratNonModifiableError(
                 "Un contrat déjà TERMINE ne peut pas être annulé".to_string(),
-                self.get_id().clone(),
+                self.id().clone(),
             )),
             StatutContrat::EnCours | StatutContrat::EnRetard => {
                 Err(DomainError::ContratNonModifiableError(
                     "Un contrat en cours ou en retard ne peut pas être simplement annulé"
                         .to_string(),
-                    self.get_id().clone(),
+                    self.id().clone(),
                 ))
             }
             StatutContrat::EnAttente => Ok(self.status = StatutContrat::Annule),
@@ -126,10 +126,10 @@ impl Contract {
         date_debut: DateTime,
         date_fin: DateTime,
     ) -> Result<Self, DomainError> {
-        if *self.get_status() != StatutContrat::EnAttente {
+        if *self.status() != StatutContrat::EnAttente {
             return Err(DomainError::ContratNonModifiableError(
                 "Seul un contrat EN_ATTENTE peut être modifié".to_string(),
-                self.get_id().clone(),
+                self.id().clone(),
             ));
         }
         Self::valider_periode(&date_debut, &date_fin)?;
@@ -141,26 +141,5 @@ impl Contract {
             date_fin,
             Some(self.status),
         ))
-    }
-}
-
-impl Contract {
-    pub fn get_id(&self) -> &ContractId {
-        &self.id
-    }
-    pub fn get_client_id(&self) -> &ClientId {
-        &self.client_id
-    }
-    pub fn get_vehicule_id(&self) -> &Immatriculation {
-        &self.vehicule_id
-    }
-    pub fn get_date_debut(&self) -> &DateTime {
-        &self.date_debut
-    }
-    pub fn get_date_fin(&self) -> &DateTime {
-        &self.date_fin
-    }
-    pub fn get_status(&self) -> &StatutContrat {
-        &self.status
     }
 }

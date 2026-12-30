@@ -20,12 +20,12 @@ impl<'a> EtapeValidation<DemandeReservation<'a>> for AbsenceChevauchementEtape {
         for existant in demande.contrats_du_vehicule() {
             if est_meme_enregistrement(contrat, existant)
                 || !existant.bloque_le_vehicule()
-                || *contrat.get_vehicule_id() != *existant.get_vehicule_id()
+                || *contrat.vehicule_id() != *existant.vehicule_id()
             {
                 continue;
             }
             if contrat.chevauche(
-                existant.get_date_debut(),
+                existant.date_debut(),
                 &fin_occupation(existant, demande.aujourdhui()),
             )? {
                 return Err(DomainError::ChevauchementLocationError(
@@ -39,10 +39,8 @@ impl<'a> EtapeValidation<DemandeReservation<'a>> for AbsenceChevauchementEtape {
 }
 
 fn fin_occupation(existant: &Contract, aujourdhui: &DateTime) -> DateTime {
-    match *existant.get_status() == StatutContrat::EnRetard
-        && *aujourdhui > *existant.get_date_fin()
-    {
+    match *existant.status() == StatutContrat::EnRetard && *aujourdhui > *existant.date_fin() {
         true => aujourdhui.clone(),
-        false => existant.get_date_fin().clone(),
+        false => existant.date_fin().clone(),
     }
 }

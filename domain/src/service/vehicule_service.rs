@@ -99,11 +99,11 @@ impl VehiculeUseCase for VehiculeService {
             .find_by_vehicle_id(&immatriculation)
             .await?
             .iter()
-            .filter(|contract| STATUTS_CONTRAT_ACTIFS.contains(contract.get_status()))
+            .filter(|contract| STATUTS_CONTRAT_ACTIFS.contains(contract.status()))
             .next()
         {
             Some(contrat_actif) => Err(DomainError::VehiculeAvecContratsActifsError(
-                contrat_actif.get_vehicule_id().clone(),
+                contrat_actif.vehicule_id().clone(),
             )),
             None => Ok(self
                 .persistence_provider
@@ -146,7 +146,7 @@ impl VehiculeUseCase for VehiculeService {
             .await?
             .iter()
             .any(|contract| {
-                [StatutContrat::EnCours, StatutContrat::EnRetard].contains(contract.get_status())
+                [StatutContrat::EnCours, StatutContrat::EnRetard].contains(contract.status())
             });
         vehicule.remettre_disponible();
         if contrat_en_cours {

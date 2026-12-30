@@ -104,7 +104,7 @@ impl ClientUseCase for ClientService {
 
         let contrat_actifs: Vec<&Contract> = contrats_client
             .iter()
-            .filter(|contract| STATUTS_CONTRAT_ACTIFS.contains(contract.get_status()))
+            .filter(|contract| STATUTS_CONTRAT_ACTIFS.contains(contract.status()))
             .collect();
 
         if contrat_actifs.len() > 0 {

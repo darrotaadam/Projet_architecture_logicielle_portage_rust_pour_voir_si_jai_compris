@@ -30,5 +30,5 @@ impl ContratValidator {
 }
 
 pub fn est_meme_enregistrement(contrat: &Contract, existant: &Contract) -> bool {
-    *contrat == *existant || *contrat.get_id() == *existant.get_id()
+    *contrat == *existant || *contrat.id() == *existant.id()
 }
