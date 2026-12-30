@@ -42,25 +42,25 @@ impl ClientUseCase for ClientService {
         self.validator.valider_date_naissance_passee(&client)?;
         let nouveau_client: Client = Client::new(
             ClientId(Uuid::now_v7()),
-            client.get_prenom().clone(),
-            client.get_nom().clone(),
-            client.get_date_naissance().clone(),
-            client.get_num_permis().clone(),
-            client.get_adresse().clone(),
+            client.prenom().clone(),
+            client.nom().clone(),
+            client.date_naissance().clone(),
+            client.num_permis().clone(),
+            client.adresse().clone(),
         );
 
         self.validator.valider_unicite(
             &nouveau_client,
             self.persistence_provider
                 .find_by_identity(
-                    nouveau_client.get_nom(),
-                    nouveau_client.get_prenom(),
-                    nouveau_client.get_date_naissance(),
+                    nouveau_client.nom(),
+                    nouveau_client.prenom(),
+                    nouveau_client.date_naissance(),
                 )
                 .await?
                 .as_ref(),
             self.persistence_provider
-                .find_by_num_permis(nouveau_client.get_num_permis())
+                .find_by_num_permis(nouveau_client.num_permis())
                 .await?
                 .as_ref(),
         )?;
@@ -79,20 +79,16 @@ impl ClientUseCase for ClientService {
     }
 
     async fn update(&self, client: Client) -> Result<Client, DomainError> {
-        self.read(&client.get_id()).await?;
+        self.read(&client.id()).await?;
         self.validator.valider_date_naissance_passee(&client)?;
         self.validator.valider_unicite(
             &client,
             self.persistence_provider
-                .find_by_identity(
-                    client.get_nom(),
-                    client.get_prenom(),
-                    client.get_date_naissance(),
-                )
+                .find_by_identity(client.nom(), client.prenom(), client.date_naissance())
                 .await?
                 .as_ref(),
             self.persistence_provider
-                .find_by_num_permis(client.get_num_permis())
+                .find_by_num_permis(client.num_permis())
                 .await?
                 .as_ref(),
         )?;
@@ -112,9 +108,7 @@ impl ClientUseCase for ClientService {
             .collect();
 
         if contrat_actifs.len() > 0 {
-            return Err(DomainError::ClientAvecContratsActifs(
-                client.get_id().clone(),
-            ));
+            return Err(DomainError::ClientAvecContratsActifs(client.id().clone()));
         }
         self.persistence_provider.delete_by_id(client_id).await?;
         Ok(())

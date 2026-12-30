@@ -1,9 +1,11 @@
 use crate::model::new_type::num_permis::NumPermis;
 use crate::validation::not_empty_argument::not_empty;
 use crate::{error::illegal_argument::IllegalArgumentError, model::new_type::client_id::ClientId};
+use getset::Getters;
 use jiff::civil::DateTime;
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Getters)]
+#[getset(get = "pub")]
 pub struct Client {
     id: ClientId,
     prenom: String,
@@ -35,31 +37,9 @@ impl Client {
 
 impl Client {
     pub fn a_meme_identie(&self, autre: &Client) -> bool {
-        self.get_nom().eq_ignore_ascii_case(autre.get_nom())
-            && self.get_prenom().eq_ignore_ascii_case(autre.get_prenom())
-            && self.get_date_naissance() == autre.get_date_naissance()
-    }
-}
-
-// getters
-impl Client {
-    pub fn get_id(&self) -> &ClientId {
-        &self.id
-    }
-    pub fn get_prenom(&self) -> &String {
-        &self.prenom
-    }
-    pub fn get_nom(&self) -> &String {
-        &self.nom
-    }
-    pub fn get_date_naissance(&self) -> &DateTime {
-        &self.date_naissance
-    }
-    pub fn get_num_permis(&self) -> &NumPermis {
-        &self.num_permis
-    }
-    pub fn get_adresse(&self) -> &String {
-        &self.adresse
+        self.nom().eq_ignore_ascii_case(autre.nom())
+            && self.prenom().eq_ignore_ascii_case(autre.prenom())
+            && self.date_naissance() == autre.date_naissance()
     }
 }
 

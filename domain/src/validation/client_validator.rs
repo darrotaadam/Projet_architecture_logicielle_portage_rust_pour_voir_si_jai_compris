@@ -20,9 +20,9 @@ impl ClientValidator {
     }
 
     pub fn valider_date_naissance_passee(&self, client: &Client) -> Result<(), DomainError> {
-        if client.get_date_naissance() > &self.clock.now_local() {
+        if client.date_naissance() > &self.clock.now_local() {
             Err(DomainError::DateDeNaissanceFutureError(
-                client.get_date_naissance().clone(),
+                client.date_naissance().clone(),
             ))
         } else {
             Ok(())
@@ -31,7 +31,7 @@ impl ClientValidator {
 }
 
 fn est_meme_enregistrement(client: &Client, existant: &Client) -> bool {
-    client == existant || client.get_id() == existant.get_id()
+    client == existant || client.id() == existant.id()
 }
 
 fn identites_differentes(
@@ -43,7 +43,7 @@ fn identites_differentes(
         .filter(|existant| !existant.a_meme_identie(&client))
     {
         Some(client_correspondant) => Err(DomainError::ClientDejaExistantError(
-            client_correspondant.get_id().clone(),
+            client_correspondant.id().clone(),
         )),
         None => Ok(()),
     }
@@ -52,10 +52,10 @@ fn identites_differentes(
 fn permis_attribuable(client: &Client, existant: Option<&Client>) -> Result<(), DomainError> {
     match existant
         .filter(|existant| !est_meme_enregistrement(&client, existant))
-        .filter(|existant| client.get_num_permis() == existant.get_num_permis())
+        .filter(|existant| client.num_permis() == existant.num_permis())
     {
         Some(client_correspondant) => Err(DomainError::ClientDejaExistantError(
-            client_correspondant.get_id().clone(),
+            client_correspondant.id().clone(),
         )),
         None => Ok(()),
     }

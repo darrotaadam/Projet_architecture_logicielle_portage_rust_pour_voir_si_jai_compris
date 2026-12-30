@@ -28,7 +28,7 @@ impl<'a> DemandeReservation<'a> {
         contrats_du_vehicule: Vec<&'a Contract>,
         aujourdhui: &'a DateTime,
     ) -> Result<Self, DomainError> {
-        if contrat.get_client_id() != client.get_id() {
+        if contrat.get_client_id() != client.id() {
             return Err(DomainError::IllegalArgumentError(
                 "Le client fourni ne correspond pas au contrat".to_string(),
             ));

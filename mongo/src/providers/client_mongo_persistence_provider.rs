@@ -39,10 +39,10 @@ fn map_persistence_error(e: mongodb::error::Error, client: &Client) -> DomainErr
 
     match doublon {
         Some(msg) if msg.contains(&format!("index: {NOM_INDEX_NUM_PERSMIS_CLIENT}")) => {
-            DomainError::PermisDejaUtiliseError(client.get_num_permis().clone())
+            DomainError::PermisDejaUtiliseError(client.num_permis().clone())
         }
         Some(msg) if msg.contains(&format!("index: {NOM_INDEX_IDENTITE_CLIENT}")) => {
-            DomainError::ClientDejaExistantError(client.get_id().clone())
+            DomainError::ClientDejaExistantError(client.id().clone())
         }
         _ => DomainError::PersistenceError(Box::new(e)),
     }

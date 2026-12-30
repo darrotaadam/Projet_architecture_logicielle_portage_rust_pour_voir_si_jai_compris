@@ -26,12 +26,12 @@ pub struct ClientEntity {
 impl From<&Client> for ClientEntity {
     fn from(client: &Client) -> Self {
         Self {
-            id: client.get_id().to_string(),
-            prenom: client.get_prenom().clone(),
-            nom: client.get_nom().clone(),
-            date_naissance: client.get_date_naissance().date().to_string(),
-            num_permis: client.get_num_permis().to_string(),
-            adresse: client.get_adresse().clone(),
+            id: client.id().to_string(),
+            prenom: client.prenom().clone(),
+            nom: client.nom().clone(),
+            date_naissance: client.date_naissance().date().to_string(),
+            num_permis: client.num_permis().to_string(),
+            adresse: client.adresse().clone(),
         }
     }
 }

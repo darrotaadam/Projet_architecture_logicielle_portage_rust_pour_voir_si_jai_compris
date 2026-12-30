@@ -72,7 +72,7 @@ impl ContratUseCase for ContratService {
         let client = self.trouver_client(contrat.get_client_id()).await?;
         let vehicule = self.trouver_vehicule(contrat.get_vehicule_id()).await?;
         let contrat_modifie = existant.modifier_details(
-            client.get_id().clone(),
+            client.id().clone(),
             vehicule.get_immatriculation().clone(),
             *contrat.get_date_debut(),
             *contrat.get_date_fin(),
