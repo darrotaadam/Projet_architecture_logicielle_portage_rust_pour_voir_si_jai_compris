@@ -303,7 +303,7 @@ impl ContratService {
     ) -> Result<(), DomainError> {
         self.vehicule_persitence_provider
             .verrouiller_pour_reservation(contrat.vehicule_id())
-            .await;
+            .await?;
         let contrats_du_vehicule: Vec<Contract> = self
             .contrat_persistence_provider
             .find_by_vehicle_id(contrat.vehicule_id())
