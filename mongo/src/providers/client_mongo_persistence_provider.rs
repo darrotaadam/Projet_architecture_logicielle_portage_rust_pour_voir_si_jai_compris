@@ -1,4 +1,4 @@
-use crate::entities::client_entity::ClientEntity;
+use crate::{entities::client_entity::ClientEntity, providers::collation_fr};
 use async_trait::async_trait;
 use domain::{
     error::domain::DomainError,
@@ -14,7 +14,7 @@ use mongodb::{
     Collection, Database, IndexModel,
     bson::doc,
     error::{ErrorKind, WriteFailure},
-    options::{Collation, CollationStrength, IndexOptions, ReturnDocument},
+    options::{IndexOptions, ReturnDocument},
 };
 pub struct ClientMongoPersistenceProvider {
     collection: Collection<ClientEntity>,
@@ -22,13 +22,6 @@ pub struct ClientMongoPersistenceProvider {
 
 const NOM_INDEX_IDENTITE_CLIENT: &str = "identite";
 const NOM_INDEX_NUM_PERSMIS_CLIENT: &str = "numPermis";
-
-fn collation_fr() -> Collation {
-    Collation::builder()
-        .locale("fr".to_string())
-        .strength(CollationStrength::Secondary)
-        .build()
-}
 
 const DUPLICATE_KEY_ERROR: i32 = 11000;
 fn map_persistence_error(e: mongodb::error::Error, client: &Client) -> DomainError {
