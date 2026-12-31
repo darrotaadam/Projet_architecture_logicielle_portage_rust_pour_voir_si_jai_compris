@@ -6,10 +6,9 @@ use domain::{
 };
 use futures_util::TryStreamExt;
 use mongodb::{
-    Collection, Database, IndexModel,
+    Collection, Database,
     bson::doc,
     error::{ErrorKind, WriteFailure},
-    options::IndexOptions,
 };
 
 use crate::{entities::vehicule_entity::VehiculeEntity, providers::collation_fr};
