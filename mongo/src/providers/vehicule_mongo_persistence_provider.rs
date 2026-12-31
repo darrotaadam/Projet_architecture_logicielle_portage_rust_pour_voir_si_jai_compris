@@ -42,20 +42,6 @@ fn map_persistence_error(e: mongodb::error::Error, vehicule: &Vehicule) -> Domai
 impl VehiculeMongoPersistenceProvider {
     pub async fn new(db: &Database) -> Result<Self, DomainError> {
         let collection: Collection<VehiculeEntity> = db.collection::<VehiculeEntity>("vehicules");
-        let immatriculation = IndexModel::builder()
-            .keys(doc! {NOM_INDEX_IMMATRICULATION_VEHICULE: 1})
-            .options(
-                IndexOptions::builder()
-                    .name(NOM_INDEX_IMMATRICULATION_VEHICULE.to_string())
-                    .unique(true)
-                    .build(),
-            )
-            .build();
-
-        collection
-            .create_index(immatriculation)
-            .await
-            .map_err(|err| DomainError::PersistenceError(Box::new(err)))?;
         Ok(Self { collection })
     }
 }
