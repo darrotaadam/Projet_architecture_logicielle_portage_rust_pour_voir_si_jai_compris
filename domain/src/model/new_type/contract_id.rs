@@ -1,9 +1,16 @@
-use std::fmt::{Display, Formatter, Result};
+use std::fmt;
 use uuid::Uuid;
+
+use crate::error::domain::DomainError;
 #[derive(Debug, PartialEq, Clone)]
 pub struct ContractId(Uuid);
 
 impl ContractId {
+    pub fn new(val: &str) -> Result<Self, DomainError> {
+        Uuid::parse_str(val)
+            .map(|uuid| Self(uuid))
+            .map_err(|err| DomainError::ConversionError(Box::new(err)))
+    }
     pub fn generate(ts: jiff::Timestamp) -> Self {
         let ts = uuid::Timestamp::from_unix(
             uuid::NoContext,
@@ -14,8 +21,8 @@ impl ContractId {
     }
 }
 
-impl Display for ContractId {
-    fn fmt(&self, f: &mut Formatter<'_>) -> Result {
+impl fmt::Display for ContractId {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         write!(f, "{}", self.0)
     }
 }

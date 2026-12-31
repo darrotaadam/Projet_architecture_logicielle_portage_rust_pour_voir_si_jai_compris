@@ -36,6 +36,9 @@ pub enum DomainError {
     #[error("Erreur temporelle : [{0}]")]
     TimeError(Box<dyn Error + Send + Sync>),
 
+    #[error("Erreur de conversion : [{0}]")]
+    ConversionError(Box<dyn Error + Send + Sync>),
+
     #[error("Véhicule en panne : [{0}]")]
     VehiculeEnPanneError(Immatriculation),
 
